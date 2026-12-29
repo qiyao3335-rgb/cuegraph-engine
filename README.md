@@ -1,44 +1,70 @@
 # CueGraph Engine
 
-An offline timing core for agents editing picture and sound together. Python 3.12, standard library only. No model, account or server required. [中文说明](#中文说明)
+**Plan an audio and video timing edit, then check what actually moved.** CueGraph is a Python CLI for AI agents and editors. Give it a JSON timeline and one change. It traces linked cues, calculates video frames and audio samples, and reports any measured offsets that disagree with the plan.
 
-Move the moment a tree reflection starts to fall by **12 frames**. Keep the axe strike, camera, caption and background sound in place. Preserve the ripple's 50 ms lead over the splash. This is the single worked example in this repository.
+**一句话用途**　把一个动作延后，立即列出哪些画面和声音要跟着挪、哪些必须留在原位。接入实测数据后，还能找出漏改的那一轨。[中文上手](#中文上手)
 
-## Run it
+[Try the example](#try-the-example) · [Connect an agent](#connect-an-agent) · [Scene](example/scene.json) · [Edit](example/edit.json) · [Recorded offsets](example/observed.json) · [MIT](LICENSE)
 
-From the repository root, run the following commands in order.
+## Try the example
 
-```sh
-python -B timeline.py query example/scene.json rings
+A tree's reflection should start falling **12 frames later**. The splash and ripples follow the reflection. The axe strike, shoreline, camera, caption and ambience stay put. Ordinarily you would trace those links yourself, convert frames to samples and make a list of cues to check.
+
+Use Python 3.12 from the repository root. The timing core runs offline with the standard library.
+
+~~~sh
 python -B timeline.py plan example/scene.json example/edit.json
+~~~
+
+One entry in the [edit](example/edit.json) drives the change. At 24 fps and 48 kHz, a delay of `12f` equals `1/2` second or `24000samples` per channel.
+
+| What to look for | Result for this shot |
+| --- | --- |
+| Which events follow the edit? | Two anchors, four picture cues and four sound cues move. |
+| Does the splash still follow the ripples? | The ripples start at 134.32 s and contact occurs at 134.37 s. The 50 ms lead is intact. |
+| Which parts need attention? | Picture frames `[3131, 3353)` and audio samples `[6264480, 6557760)` including the reserved mix tail. |
+| What must stay put? | Four locks protect `axe`, `bank`, `caption` and `bed`. |
+
+Compare the plan with the supplied measurements.
+
+~~~sh
 python -B timeline.py check example/scene.json example/edit.json --evidence example/observed.json
-python -B -m unittest -v test_core
-```
+~~~
 
-The query traces `axe → fall → touch → rings`. The plan moves two timing anchors, four picture cues and four sound cues. At 24 fps and 48 kHz, `12f`, `1/2`, `0.5s` and `24000samples` describe the same delay. The planned picture interval is **[3131, 3353)** in absolute frames. The sound interval including the reserved mix tail is **[6264480, 6557760)** in samples per channel.
+Expect `"ok": true`, `"checked": 12` and `"issues": []`. These are eight moved cues and four locks. For a failure you can reproduce, change `"wash": 24000` to `"wash": 0` in a **copy** of the evidence and pass that file to `--evidence`. The checker exits with code 2 and identifies the missed sound.
 
-To write a separate scene file, run the command below. An existing destination is never overwritten.
+~~~json
+{"id":"wash","expected_ticks":24000,"observed_ticks":0,"code":"MISMATCH"}
+~~~
 
-```sh
-python -B timeline.py commit example/scene.json example/edit.json --out next.json
-```
+The repository includes a recorded measurement set from one shot. Replaying it exercises the checker. For your own footage you supply event bindings, rendering, mixing and measurements. The CLI works on JSON and never opens a video file.
 
-## Agent contract
+## Connect an agent
 
-1. Use `inspect` or `query` to read a scene revision and event IDs. Each event has an absolute time or a single parent with a relative offset. Times use integers or exact strings. Fractional frame rates such as `"24000/1001"` are supported.
-2. Send an edit with the current `base` revision and a `shift` map. The [example edit](example/edit.json) changes one value. The planner checks references, cycles, locks, time limits, overlapping edits along a dependency chain and representability on each affected sampling grid.
-3. Use the plan to drive your renderer and mixer. Bind IDs to their local clocks and measure their actual output. Intervals are half-open, in absolute ticks. Include appropriate handles for temporal effects.
-4. Give `check` the base and target revisions plus the measured integer offsets keyed by cue ID. The response is JSON. Success exits 0. A failed check exits 2 and reports the affected IDs. Try setting `wash` to 0 in a copy of [observed.json](example/observed.json). The check reports 0 observed versus 24000 expected.
+Use CueGraph when your workflow already knows which events depend on each other. Bind those relationships once and reuse them across revisions. For a one-off trim in an unstructured video, setting up the event map may take longer than editing directly.
 
-The example contains measurements from one local shot with public labels and matching scene revisions. Replaying these measurements tests the checker. It cannot independently verify a video. Measurement quality and coverage depend on the adapter. The film, shot-specific adapters, rendering libraries and encoder are outside this repository.
+| Task | CLI arguments after `python -B timeline.py` | Read from stdout |
+| --- | --- | --- |
+| List cue IDs and the current revision | `inspect example/scene.json` | `events`, `revision` |
+| Trace why a cue moves | `query example/scene.json rings` | `event.path` gives `axe → fall → touch → rings` |
+| Preview without writing | `plan example/scene.json example/edit.json` | `changed`, `locked`, `frame_ranges`, `dry_sample_ranges`, `sample_ranges` |
+| Save a revised scene separately | `commit example/scene.json example/edit.json --out next.json` | Plan plus a new file. An existing destination is never overwritten. |
+| Compare observed and planned offsets | `check example/scene.json example/edit.json --evidence example/observed.json` | `ok`, `checked`, `issues` for a matching revision pair |
 
-## 中文说明
+1. Set the edit's `base` to the current revision. Set `shift` to a map of cue IDs and signed time deltas. Avoid editing an ancestor and its child in the same change.
+2. Give each cue an absolute time or one parent and a relative offset. Use integers or exact strings such as `"0.5s"`, `"12f"` and `"24000samples"`. Fractional frame rates such as `"24000/1001"` work. A shift that cannot land on the required sampling grid fails with `OFF_GRID`.
+3. Use absolute, half-open ranges, with the end excluded. Let your renderer and mixer add any further handles for temporal effects. Measure the actual output independently.
+4. Supply `base`, target `revision` and `measured` integer offsets keyed by cue ID. For valid invocations, read the JSON result and exit code. Success exits 0. A rejected edit or failed check exits 2. On `STALE_REVISION`, inspect the scene again before replanning. Missing observations fail the check.
 
-CueGraph 是给 AI 和脚本调用的时间计算核心。它在本机读写 JSON，用分数计算时间，按事件之间的关系找出改动范围。上面的命令只需 Python 3.12 标准库。
+Run the [test suite](test_core.py) with `python -B -m unittest -v test_core`.
 
-示例把水中倒影开始倒下的时间推迟半秒。斧声、岸上的树与镜头、字幕、环境底声保持原位，水纹仍比触水早 0.05 秒。修改一处，计划会列出两个时间锚点、四组画面和四组声音的变化。校验会逐项比对八组位移和四项保护记录。
+## 中文上手
 
-接入自己的作品时，先给事件命名，写明各自跟谁走。绘图和混音程序需要按这些事件读取局部时间，并从实际输出中测量位移。仓库附带一次实测的记录，便于复查判定逻辑。直接运行示例不会生成影片，也不会自动识别视频里的物体。
+**适合反复改同一段镜头的人和 AI。** 先在[场景文件](example/scene.json)里写清画面和声音跟随哪个事件，再改[一处时间](example/edit.json)。工具会沿着事件关系计算偏移，省去逐层找关键帧、换算音频采样点、手列复查清单的步骤。
+
+示例里，水中的倒影晚倒下半秒。水纹、落叶、落水声一起推迟，斧响、岸上的树和镜头、字幕、环境底声保持原位。先运行上面的 `plan` 看改动范围，再运行 `check` 比对 12 条记录。若漏改了 `wash`，它会指出这条声音应延后 24,000 个采样点，实际位移为零。
+
+只需 Python 3.12 标准库。这里公开的是时间计算核心。示例使用已有测量记录，接入自己的工程还需要把事件绑定到绘图和混音程序，并从成片中测量位移。工具不会自动识别画面内容，也不会生成影片。
 
 ## License
 
