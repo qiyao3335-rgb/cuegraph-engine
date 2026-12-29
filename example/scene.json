@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "title": "Lake reflection",
+  "fps": "24",
+  "hz": 48000,
+  "mix_tail": "0.5",
+  "window": [
+    126,
+    141
+  ],
+  "events": {
+    "axe": {
+      "kind": "guard",
+      "at": 130,
+      "length": "0.8",
+      "locked": true,
+      "label": "Second axe strike"
+    },
+    "bank": {
+      "kind": "guard",
+      "at": 126,
+      "length": 15,
+      "locked": true,
+      "label": "Shore tree, sky and camera"
+    },
+    "caption": {
+      "kind": "guard",
+      "at": 138,
+      "length": 3,
+      "locked": true,
+      "label": "Caption"
+    },
+    "bed": {
+      "kind": "guard",
+      "at": 126,
+      "length": 15,
+      "locked": true,
+      "label": "Background sound"
+    },
+    "fall": {
+      "kind": "event",
+      "parent": "axe",
+      "offset": "0.43",
+      "label": "Reflection starts to fall"
+    },
+    "trunk": {
+      "kind": "picture",
+      "parent": "fall",
+      "offset": 0,
+      "length": "6.34",
+      "label": "Rotation and recoil"
+    },
+    "leaves": {
+      "kind": "picture",
+      "parent": "fall",
+      "offset": "0.95",
+      "length": "6.84",
+      "label": "Falling leaves"
+    },
+    "wood": {
+      "kind": "sound",
+      "parent": "fall",
+      "offset": "0.08",
+      "length": "3.75",
+      "label": "Wood cracking"
+    },
+    "sweep": {
+      "kind": "sound",
+      "parent": "fall",
+      "offset": "0.66",
+      "length": "3.38",
+      "label": "Air movement"
+    },
+    "touch": {
+      "kind": "event",
+      "parent": "fall",
+      "offset": "3.44",
+      "label": "Water contact"
+    },
+    "shock": {
+      "kind": "picture",
+      "parent": "touch",
+      "offset": "-0.31",
+      "length": "3.57",
+      "label": "Surface displacement"
+    },
+    "rings": {
+      "kind": "picture",
+      "parent": "touch",
+      "offset": "-0.05",
+      "length": "5.37",
+      "label": "Ripples"
+    },
+    "thud": {
+      "kind": "sound",
+      "parent": "touch",
+      "offset": 0,
+      "length": "0.66",
+      "label": "Impact"
+    },
+    "wash": {
+      "kind": "sound",
+      "parent": "touch",
+      "offset": "-0.25",
+      "length": "2.0",
+      "label": "Splash and wash"
+    }
+  },
+  "limits": [
+    {
+      "left": "axe",
+      "right": "fall",
+      "min": "0.41"
+    },
+    {
+      "left": "touch",
+      "right": "caption",
+      "min": "2"
+    }
+  ]
+}

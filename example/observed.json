@@ -1,0 +1,18 @@
+{
+  "base": "1cb3f72b549b00ee03e8409ced7415caccca5084eea90e60859a2e99f02349ca",
+  "revision": "5f822f9152e72fb6bae28cf9cf1b49b916402fe7ec22d27d33afec45e8774a0c",
+  "measured": {
+    "wood": 24000,
+    "sweep": 24000,
+    "thud": 24000,
+    "wash": 24000,
+    "axe": 0,
+    "bed": 0,
+    "bank": 0,
+    "trunk": 12,
+    "leaves": 12,
+    "shock": 12,
+    "rings": 12,
+    "caption": 0
+  }
+}
