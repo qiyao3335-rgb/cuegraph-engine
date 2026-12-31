@@ -1,0 +1,20 @@
+[
+  {
+    "host": "5.2.6 LTS",
+    "shots": 22,
+    "projections": 146,
+    "max_px_outside": 0.00011444091796875,
+    "max_depth_outside": 0,
+    "infeasible": 4,
+    "worker": "native"
+  },
+  {
+    "host": "5.2.6 LTS",
+    "shots": 22,
+    "projections": 146,
+    "max_px_outside": 0.00011444091796875,
+    "max_depth_outside": 0,
+    "infeasible": 4,
+    "worker": "portable"
+  }
+]

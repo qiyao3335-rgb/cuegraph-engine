@@ -29,6 +29,14 @@ A spark crosses a thin pane between frame starts. Find its exact entry, exit, co
 python -I -B bin/cuegraph.pyz run example/sweep.json
 ~~~
 
+### Frame a full shot · 确保运动中途也不出框
+
+Fit a fixed perspective camera to moving points. Leave space for titles, find the tightest moment along a parabolic path and report conflicting edges if no position works. [Geometry and Blender checks](docs/framing.md) · [C99 / C++ header](native/cg_frame.h)
+
+~~~shell
+python -I -B bin/cuegraph.pyz run example/frame.json
+~~~
+
 ## Try the example
 
 A tree's reflection should start falling **12 frames later**. The splash and ripples follow the reflection. The axe strike, shoreline, camera, caption and ambience stay put. Ordinarily you would trace those links yourself, convert frames to samples and make a list of cues to check.

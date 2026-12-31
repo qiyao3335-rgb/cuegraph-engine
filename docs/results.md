@@ -16,6 +16,8 @@ python -B bench/score.py --detail
 | Group | Valid paired jobs | One-call wins | Joint wins | Median ratios for elapsed, cycles, peak working set | Resident time ratio |
 | --- | ---: | ---: | ---: | --- | ---: |
 | [T · FFmpeg](../evidence/raw-T.csv) | 20/20 | 20 | 0 | 0.377 / 0.264 / 0.205 | unavailable |
+| [D · Godot](../evidence/raw-D.csv) | 20/20 | 20 | 20 | 0.024 / 0.011 / 0.013 | 0.102 |
+| [C · Blender](../evidence/raw-C.csv) | 20/20 | 20 | 20 | 0.033 / 0.014 / 0.023 | 0.076 |
 
 Each ratio divides the CueGraph case median by the reference case median.
 Then we take the median of those ratios within the group. Lower is better.
@@ -40,6 +42,38 @@ starting the programs. There is no resident FFmpeg adapter in this comparison,
 so these twenty jobs contribute **zero** joint wins. The comparison does
 not cover arbitrary codecs, live capture, resampling or effects.
 
+### D · Continuous contact
+
+[Build identifiers](../evidence/raw-D.json) · [Godot adapter](../bench/godot_sweep.gd) · [Fractional oracle](../bench/check_sweep.py)
+
+Godot 4.8 calls its native AABB segment intersection from GDScript. It prepares
+the relative segment and target geometry first. The native CueGraph worker
+prepares local extents and speeds. Each solve recomputes actual contact. All
+14 hits and six misses were correct in every measured run. D01 resident
+medians were 105.27 ns versus 1,047.27 ns. In the three-target D20 case
+the medians were 291.14 ns versus 1,411.55 ns. The warm path includes
+GDScript dispatch, result construction and consumption. It does not compare
+isolated C++ intersection functions or complete physics engines.
+
+### C · Camera framing
+
+[Build identifiers](../evidence/raw-C.json) · [Blender adapter](../bench/blender_frame.py) · [Scalar oracle](../bench/check_frame.py)
+
+Blender 5.2.6 LTS supplies its camera matrix and transforms the world
+points through mathutils. Both runners precompute the camera transform
+and derive the required retreat analytically on every call. All 17 feasible
+and three infeasible cases agreed. For C07, keeping shoes above subtitles,
+the resident medians were 193.21 ns and 2,594.71 ns. The measured difference
+includes Python iteration over native vectors. These are camera queries,
+not renders or a comparison of graphics pipelines.
+
+In a separate [reprojection check](../evidence/reprojection.json), both native
+and portable camera positions were assigned to real Blender cameras in
+fresh scenes. Each variant gave 146 checks over 22 feasible shots including
+five additional moving shots. Worst pixel overrun was 0.000115 px, with no
+depth overrun. Four infeasible shots, including one extra, were excluded
+from projection. These checks add no points. See [the procedure](framing.md).
+
 ## Repeat an experiment
 
 Measurements here use Windows 11 x64 and a trusted local copy of TinyCC
@@ -51,6 +85,8 @@ folder. Published reports will never be overwritten by the runner.
 ~~~powershell
 python -B build_native.py PATH_TO_TCC.EXE
 python -B bench/runner.py T --host PATH_TO_FFMPEG.EXE --out my-run
+python -B bench/runner.py D --host PATH_TO_GODOT.EXE --out my-run
+python -B bench/runner.py C --host PATH_TO_BLENDER.EXE --out my-run
 python -B bench/score.py my-run
 ~~~
 

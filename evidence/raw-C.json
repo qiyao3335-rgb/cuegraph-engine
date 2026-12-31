@@ -1,0 +1,19 @@
+{
+  "protocol": "49399cd68e44d53663988407b4ba3015f60fd717eba8e997739f53feed13b162",
+  "group": "C",
+  "host_version": "Blender 5.2.6 LTS",
+  "host_sha256": "20821432bc48d2ab7318c99caa422d8e2754dafc7ef7b76185ebdb0ad6f598da",
+  "cuegraph": "cuegraph-space.exe",
+  "cuegraph_sha256": "724681cf4a792f0c04a408ea6809182a6bdf295293075b76285bb11cd3eac125",
+  "scripts": {
+    "bench/runner.py": "fda10db0dc41d528269d57c93f2f195f75f9770e6be83d8b8c8687b220345c4c",
+    "qa/winmeasure.py": "502f9ff8b855da8d100c929f51a34d4fadc45b2c9428a8ca137aec11f660e53d",
+    "bench/blender_frame.py": "2934033dd40dde6658c4bf06226e5d383afda04cef464e8d0fd070c48fd0bc9b",
+    "bench/check_frame.py": "33477889aebe72a11916a77b588f39367efae9b0a6d9344e89f984501a9cc14b"
+  },
+  "processor": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "system": "Windows-11-10.0.26300-SP0",
+  "arch": "AMD64",
+  "logical_cpus": 16,
+  "harness_python": "3.12.9"
+}

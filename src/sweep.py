@@ -5,7 +5,7 @@ are in one world frame, speeds in world units per second. Inputs are inert.
 """
 from fractions import Fraction as F
 from math import ceil, floor, sqrt
-from timeline import require, exact
+from timeline import Failure, require, exact
 
 ZERO=(F(0),)*3
 NAMES=("-x","+x","-y","+y","-z","+z")
@@ -17,7 +17,10 @@ def scalar(x):
         require(abs(x)<=10**9,"SPATIAL_NUMBER")
         q=F(str(x))
     else:
-        q=exact(x)
+        try:
+            q=exact(x)
+        except Failure:
+            raise Failure("SPATIAL_NUMBER") from None
     require(abs(q)<=10**9,"SPATIAL_NUMBER")
     return q
 

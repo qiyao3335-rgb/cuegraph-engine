@@ -154,12 +154,13 @@ static double number(int integer_only) {
 
 static void vector(double *values, int count) {
     int i;
-    expect('[');
+    if (!take('[')) reject("SPATIAL_VECTOR");
     for (i = 0; i < count; ++i) {
-        if (i) expect(',');
+        if (i && !take(',')) reject("SPATIAL_VECTOR");
+        if (take(']')) reject("SPATIAL_VECTOR");
         values[i] = number(0);
     }
-    expect(']');
+    if (!take(']')) reject("SPATIAL_VECTOR");
 }
 
 static int key_index(const char **keys, unsigned *seen) {

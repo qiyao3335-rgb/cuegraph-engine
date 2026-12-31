@@ -2,6 +2,7 @@
  * files or media are modified. Use the Python API for extended diagnostics. */
 #include "worker.h"
 #include "cg_sweep.h"
+#include "cg_frame.h"
 
 #define OBJECT_LIMIT 4096
 #define INPUT_LIMIT (4u*1024u*1024u)
@@ -20,13 +21,25 @@ typedef struct {
     char *index[OBJECT_LIMIT*2];
     int count,capacity;
     int64_t divider;
+    int frame,motion;
+    double duration;
+    CgfCamera camera;
+    CgfLens lens;
+    CgfPoint *points;
+    CgfFit fit;
 } Space;
 
 static Space scene;
 
-static void label(Space *j,char *s) {
+static void label(Space *j) {
+    char *s;
     unsigned bucket=0;
-    unsigned char *p=(unsigned char *)s;
+    unsigned char *p;
+    where="id";
+    skip_space();
+    if (cursor>=limit || *cursor!='"') reject("SPATIAL_ID");
+    s=string_value();
+    p=(unsigned char *)s;
     if (!s[strspn(s," ")]) reject("SPATIAL_ID");
     while (*p) bucket=bucket*31+*p++;
     bucket%=OBJECT_LIMIT*2;
@@ -84,12 +97,13 @@ static int64_t fixed_number(Space *j) {
 
 static void fixed_vector(Space *j,int64_t *out) {
     int k;
-    expect('[');
+    if (!take('[')) reject("SPATIAL_VECTOR");
     for (k=0;k<3;k++) {
-        if (k) expect(',');
+        if (k && !take(',')) reject("SPATIAL_VECTOR");
+        if (take(']')) reject("SPATIAL_VECTOR");
         out[k]=fixed_number(j);
     }
-    expect(']');
+    if (!take(']')) reject("SPATIAL_VECTOR");
 }
 
 static void boxes(Space *j) {
@@ -111,11 +125,12 @@ static void boxes(Space *j) {
         expect('{');
         while (more('}',seen)) {
             switch (key_index(keys,&seen)) {
-            case 0: label(j,string_value()); break;
-            case 1: fixed_vector(j,b->low); break;
-            case 2: fixed_vector(j,b->high); break;
-            case 3: fixed_vector(j,b->velocity); break;
+            case 0: label(j); break;
+            case 1: where="boxes.min"; fixed_vector(j,b->low); break;
+            case 2: where="boxes.max"; fixed_vector(j,b->high); break;
+            case 3: where="boxes.v"; fixed_vector(j,b->velocity); break;
             }
+            where="boxes";
         }
         if ((seen&7)!=7) reject("SPATIAL_FIELDS");
         j->count++;
@@ -148,9 +163,55 @@ static void prepare_sweep(Space *j) {
     j->boxes=NULL;
 }
 
+static void read_points(Space *j) {
+    static const char *keys[]={"id","xyz","v","a",NULL};
+    where="points";
+    expect('[');
+    while (more(']',j->count)) {
+        CgfPoint *p;
+        unsigned seen=0;
+        if (j->count>=OBJECT_LIMIT) reject("SPATIAL_COUNT");
+        if (j->count>=j->capacity) {
+            j->capacity=j->capacity ? 2*j->capacity : 8;
+            j->points=(CgfPoint *)realloc(j->points,j->capacity*sizeof(CgfPoint));
+            if (!j->points) reject("MEMORY");
+        }
+        p=&j->points[j->count];
+        memset(p,0,sizeof *p);
+        expect('{');
+        while (more('}',seen)) {
+            switch (key_index(keys,&seen)) {
+            case 0: label(j); break;
+            case 1: where="points.xyz"; vector(p->xyz,3); break;
+            case 2: where="points.v"; vector(p->v,3); j->motion=1; break;
+            case 3: where="points.a"; vector(p->a,3); j->motion=1; break;
+            }
+            where="points";
+        }
+        if ((seen&3)!=3) reject("SPATIAL_FIELDS");
+        j->count++;
+    }
+    if (!j->count) reject("SPATIAL_COUNT");
+}
+
+static void read_lens(CgfCamera *dest) {
+    Camera c;
+    memset(&c,0,sizeof c);
+    read_camera(&c);
+    memcpy(dest->eye,c.eye,sizeof c.eye);
+    memcpy(dest->target,c.target,sizeof c.target);
+    memcpy(dest->up,c.up,sizeof c.up);
+    dest->near_clip=c.lo;
+    dest->far_clip=c.hi;
+    dest->fov_y=c.angle;
+}
+
 static void parse(Space *j) {
-    static const char *keys[]={"op","p","v","duration","boxes","half",NULL};
+    static const char *keys[]={"op","p","v","duration","boxes","half",
+                               "viewport","camera","insets","points",NULL};
     unsigned seen=0;
+    const unsigned frame_fields=1u|(1u<<6)|(1u<<7)|(1u<<9);
+    unsigned char *time_at=NULL;
     char *op=NULL;
     j->divider=SCALE;
     if (limit-cursor>=3 && !memcmp(cursor,"\xef\xbb\xbf",3)) cursor+=3;
@@ -159,21 +220,68 @@ static void parse(Space *j) {
         where="job";
         switch (key_index(keys,&seen)) {
         case 0: op=string_value(); break;
-        case 1: fixed_vector(j,j->query.origin); break;
-        case 2: fixed_vector(j,j->query.velocity); break;
-        case 3: j->query.duration=fixed_number(j); break;
-        case 4: boxes(j); break;
-        case 5: fixed_vector(j,j->query.half); break;
+        case 1: where="p"; fixed_vector(j,j->query.origin); break;
+        case 2: where="v"; fixed_vector(j,j->query.velocity); break;
+        case 3: where="duration"; time_at=cursor; j->duration=number(0); break;
+        case 4:
+            if (j->points) reject("SPATIAL_FIELDS");
+            boxes(j);
+            break;
+        case 5: where="half"; fixed_vector(j,j->query.half); break;
+        case 6:
+            where="viewport";
+            expect('[');
+            j->camera.width=(int)number(1);
+            expect(',');
+            j->camera.height=(int)number(1);
+            expect(']');
+            break;
+        case 7: read_lens(&j->camera); break;
+        case 8: where="insets"; vector(j->camera.insets,4); break;
+        case 9:
+            if (j->boxes) reject("SPATIAL_FIELDS");
+            read_points(j);
+            break;
         }
     }
+    where="job";
     skip_space();
     if (cursor!=limit) reject("INVALID_JSON");
-    if (!op || strcmp(op,"sweep") || (seen&31)!=31) reject("SPATIAL_FIELDS");
-    prepare_sweep(j);
+    if (op && !strcmp(op,"sweep") && (seen&~32u)==31u && time_at) {
+        where="duration";
+        cursor=time_at;
+        j->query.duration=fixed_number(j);
+        cursor=limit;
+        if (j->query.duration<0) reject("DURATION");
+        where="boxes";
+        prepare_sweep(j);
+    } else if (op && !strcmp(op,"frame") && (seen&~(8u|256u))==frame_fields) {
+        CgfCamera *c=&j->camera;
+        int k;
+        where="duration";
+        if (j->duration<0) reject("DURATION");
+        if (j->motion && !(j->duration>0)) reject("MOTION_DURATION");
+        where="viewport";
+        if (c->width<1 || c->width>1000000 || c->height<1 || c->height>1000000)
+            reject("SPATIAL_VIEWPORT");
+        where="insets";
+        for (k=0;k<4;k++) if (c->insets[k]<0) reject("FRAME_INSETS");
+        if (c->insets[0]+c->insets[2]>=c->width || c->insets[1]+c->insets[3]>=c->height)
+            reject("FRAME_INSETS");
+        where="camera";
+        if (!cgf_prepare(c,&j->lens)) reject("SPATIAL_BASIS");
+        where="points";
+        if (!cgf_validate(j->points,j->count,j->duration)) reject("FRAME_POINTS");
+        j->frame=1;
+    } else reject("SPATIAL_FIELDS");
 }
 
 static double compute(void *ctx) {
     Space *j=(Space *)ctx;
+    if (j->frame) {
+        j->fit=cgf_fit(&j->lens,j->points,j->count,j->duration);
+        return j->fit.status==CGF_FITS ? j->fit.lower : -1;
+    }
     j->result=cgs_first(&j->query,j->local,j->count);
     if (j->result.index<0) return -1;
     return j->result.index+(double)j->result.enter.num/j->result.enter.den;
@@ -185,6 +293,33 @@ static void print_time(CgsTime time) {
     printf("\"%I64u",time.num/a);
     if (time.den!=a) printf("/%I64u",time.den/a);
     putchar('"');
+}
+
+static void constraint(const Space *j,const CgfConstraint *c) {
+    static const char *names[]={"near","far","left","top","right","bottom"};
+    if (c->index<0) {
+        fputs("null",stdout);
+        return;
+    }
+    fputs("{\"id\":",stdout);
+    quoted(j->labels[c->index]);
+    printf(",\"edge\":\"%s\",\"t\":%.17g}",names[c->edge],c->t);
+}
+
+static void display_frame(const Space *j) {
+    const CgfFit *r=&j->fit;
+    fputs("{\"ok\":true,\"op\":\"frame\",\"limiting\":",stdout);
+    constraint(j,&r->limiting);
+    fputs(",\"blocking\":",stdout);
+    constraint(j,&r->blocking);
+    if (r->status==CGF_FITS) {
+        printf(",\"distance\":%.17g,\"max_distance\":%.17g,\"eye\":[%.17g,%.17g,%.17g]",
+               r->lower,r->upper,r->eye[0],r->eye[1],r->eye[2]);
+    } else {
+        printf(",\"distance\":null,\"max_distance\":null,\"eye\":null,\"reason\":\"%s\","
+               "\"minimum_needed\":%.17g,\"maximum_allowed\":%.17g",
+               r->status==CGF_FIXED ? "FIXED_EDGE" : "BOUNDS_DISJOINT",r->lower,r->upper);
+    }
 }
 
 static void display(const Space *j) {
@@ -265,10 +400,12 @@ static int cli(int argc,wchar_t **argv) {
     parse(&scene);
     check=compute(&scene);
     if (warm && !cg_trials(compute,&scene,check,&stats)) reject("CLOCK");
-    display(&scene);
+    if (scene.frame) display_frame(&scene);
+    else display(&scene);
     cg_print_trials(&stats);
     puts("}");
     free(buf);
     free(scene.local);
+    free(scene.points);
     return fflush(stdout)==0 && !ferror(stdout) ? 0 : 2;
 }
