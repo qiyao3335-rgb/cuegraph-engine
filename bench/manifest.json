@@ -1,0 +1,615 @@
+{
+  "version": 1,
+  "hash": "sha256",
+  "files": {
+    "docs/benchmark.md": "dce0575f4a70eb077e90555f5883b775dd78d5dc8ae51eb6bcce5f162b355d0c",
+    "bench/freeze.py": "205566ebb29126ad29a1624f1c0a92f2995f1240f1e700e70731b7828d31e629",
+    "bench/media_cases.py": "135e8f13e605815467269bbc78ebe370d8c6f02d1c42be26f32f20d0aff9b990",
+    "bench/collision_cases.py": "838f8b6f1df2c894ab4e751fc47fe7ce57dfde6f973639a1723de20240eaf70d",
+    "bench/camera_cases.py": "02d15eeabd471978a1d5d503ed028ded06830ca45c1fb98d4dd5698152e54822",
+    "bench/alignment_cases.py": "e205f83f35531222dc58534eba3f053e58ecb3a2742e979b2428d1a1e80a454f",
+    "bench/plate_cases.py": "1f3804360295f4f713176c36d9583162e936473124a117899739259e398082db"
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "name": "Retime a single title",
+      "descriptor": "d5cf6d8b30bab68b9821c7d0ecb8c621c26c36b441fc154c15e98ab17fa0351c",
+      "input": "ae84e3e885c50dbd68fd74ffe1e186ae3965220bc98e64da1be29876abdcd93e"
+    },
+    {
+      "id": "T02",
+      "name": "One millisecond across a second",
+      "descriptor": "5461f87c997798a5fa74be7105cc048d318f525b199ec62c321f26a330aca785",
+      "input": "8a6784ba975dde4d07d06a60e9635137d688cda914ed0a18fb4fecf059051d4a"
+    },
+    {
+      "id": "T03",
+      "name": "Cue at a minute carry",
+      "descriptor": "06b743ab08d451e33a3757ea1642ba46859dc54432c487ce66b6a3f0776e7a73",
+      "input": "6bb2535669bf03911003a6411f5af9f2293db83e7a2a07a098c79237dad606cd"
+    },
+    {
+      "id": "T04",
+      "name": "Advance the lead-in exactly to zero",
+      "descriptor": "3819466708a4270dadd743c4e03a50ed6425a093804bd6cf79612bb3942b67dd",
+      "input": "2564e7c53110eb36d40b2a481d89471e39427d4b85d2e2313ef94d5494d9aca7"
+    },
+    {
+      "id": "T05",
+      "name": "Cut across an hour boundary",
+      "descriptor": "72513642483e07bae256eeee611194b5b74643b2b6c760fba548cda816f0f088",
+      "input": "55d5ef90c89e804102ca0e600d8428334422e7746f910219be1a1c8b87addcda"
+    },
+    {
+      "id": "T06",
+      "name": "Keep bilingual two-line text",
+      "descriptor": "2e7ab77dacac86a44155342cdab1cf8de99b9e89c4ce2b93f2a3ff03e78025d6",
+      "input": "329caaee5767d69c82c0d0cedf51e0d2d686b8cc523bc307124e6e327d0e79e8"
+    },
+    {
+      "id": "T07",
+      "name": "Move a rapid interjection track",
+      "descriptor": "134373e5cb8a07e1420c8ceb7004db1622f57efe6fed83aed41080af3dabe8af",
+      "input": "8a8dcc7a71a2df1221ef456c8ceadae71c832b115a668aa4f7bc5a5da00b1bc1"
+    },
+    {
+      "id": "T08",
+      "name": "Retain overlapping captions",
+      "descriptor": "c338ddea56b5717c96f19938300ca9e05c756d92de1f30f9b414d66afa69d4cd",
+      "input": "73b7abc900595a16ad9a1c5ba5b411d31ae1a8a34fbf6423060c907e4df1d2d6"
+    },
+    {
+      "id": "T09",
+      "name": "Advance an episode track",
+      "descriptor": "8258413077d295781a764c84478ad7570a89e677dcda1441b412e8a7506f3018",
+      "input": "18d9fed83b55c332b0717f9b1b464bc436ef68faf4a6012d10416a2c6ba7c33a"
+    },
+    {
+      "id": "T10",
+      "name": "Shift a long transcript",
+      "descriptor": "e3a9a6b39e212384ca4e049f8035714140bf1a8323db28f1cc6821bfe256ca46",
+      "input": "3bef032197ff740150eb9c18250904a7aaa963098729aa5964b1d689cc39d7f5"
+    },
+    {
+      "id": "T11",
+      "name": "One-frame delay at 24 fps",
+      "descriptor": "11c21645095413ae6122cfae01326ba405c523b0622ef778acbc3c920bdc8f80",
+      "input": "0d169899bcb05b1a85b21c9f6f9b2399402872c0290e84b23ec87d573a3e318d"
+    },
+    {
+      "id": "T12",
+      "name": "Sample-accurate stereo pre-roll",
+      "descriptor": "b9455aa10449bd9a74add8dc8972b0a3f6083424a824c8a5c1af1766325ffcf2",
+      "input": "0a92e8a8aed4b17771141b1a583ba4e5e4e3ee87cdff708d24f01abbd11683c6"
+    },
+    {
+      "id": "T13",
+      "name": "Pad unsigned mono with its digital midpoint",
+      "descriptor": "f66897bd586fc5d5c5ef09ea84ca5830b6016eee5cc8ba8e74184af11c03d875",
+      "input": "7aabff1e5a9599574ceff3dcb05867e39e0b05a96901eddd475cdea79629679c"
+    },
+    {
+      "id": "T14",
+      "name": "Stop an interleaved stem at a fixed cut",
+      "descriptor": "94ec1549961f94b355f2eac2698f2e79b8425063b4b0d6250a4cc9eaa9c02eb8",
+      "input": "bb2f42459d038d18d811042e16fc84864bb014c0cc7dbee95a7fa742e1c52026"
+    },
+    {
+      "id": "T15",
+      "name": "Advance multichannel effects and fill the tail",
+      "descriptor": "7f34ac10a1840021bd1f5c5c2bc0fb675bf2323a8cf0a2a4e73006163b5d2f34",
+      "input": "3afa6412a5a08f5857adb19bef7e1303ce10608c4e4109e780be7797310b70f8"
+    },
+    {
+      "id": "T16",
+      "name": "Maintain 32-bit integer precision",
+      "descriptor": "7e7a69ddab8cda25f3317c5803b8b33d29eb8612c570e28349883293b538fa03",
+      "input": "d08951809398bfa5c4ea7480d51428dfc9e6f0c0422e7e19f8c67642a2289379"
+    },
+    {
+      "id": "T17",
+      "name": "Advance by one sample",
+      "descriptor": "0cd02cbd87878efc5a32c9d63ca2f1b900947baef2f3711a378cb5a17b85f3bd",
+      "input": "16c78b8a51be6f82eb20e14f0fe8258fc839ef24131dd1ed51834784978a54cd"
+    },
+    {
+      "id": "T18",
+      "name": "Positive shift longer than the input",
+      "descriptor": "a12fec7eacd7bba8431fed6e20956e42f0127b22a0e9062a5cef3ec309dfe9ae",
+      "input": "0365873fc36d6892a21943868b7a698f5fde7990ce3e23bf6a3b386dc995fc9a"
+    },
+    {
+      "id": "T19",
+      "name": "One exact NTSC five-frame unit",
+      "descriptor": "f6c82c8d331a0f3530ed05e520ae42130636e58f4b434acffc62f03bce77c9ec",
+      "input": "d8327d658e6444bebdc930430599d47f4bd73b4a6e13ede9c6d542b5a929ab69"
+    },
+    {
+      "id": "T20",
+      "name": "Move an extended dialogue stem without copying a project",
+      "descriptor": "b8b6ac7c6dd2c096c66826d85f55eafda14be1b8345be93f1533c52a77e217df",
+      "input": "3b1c79acbb454f05209dc9dc4f5fdc17b6d012e4aaada5213c57bae576558582"
+    },
+    {
+      "id": "D01",
+      "name": "Spark through thin glass",
+      "descriptor": "3a83f9f801301a53407640304d60e3434320739c80201367437a2895eea0510a",
+      "input": "125d5e38c2cc706cec265303c8baa5fa74285bad462ccdc1002bc0312ad6a9d9"
+    },
+    {
+      "id": "D02",
+      "name": "Cable along a ledge",
+      "descriptor": "1172962d152ce585eab85524ce5aae8ae3d9c74fe305d3d6677127ded0b567bb",
+      "input": "05210944005350848749908f9eb9eb7c671ef408046e7c1a0bd59fb8fe395b60"
+    },
+    {
+      "id": "D03",
+      "name": "Camera inside a curtain",
+      "descriptor": "b28c55a4fbc513a49c0f1b6cfec7a5a98daf89067c29f9c82dbb0c632ef50175",
+      "input": "f354b71511c4e178abcf9776588cffb03c8b8df42ae94973383d068912e6b134"
+    },
+    {
+      "id": "D04",
+      "name": "Drone at a roof corner",
+      "descriptor": "c5869c3c620b6cdfaae52811cba256bf3b6fd0d8ab03ffe5285a0541e95c3643",
+      "input": "ef97e220d2d905d9f9713b1cce25a7f9cc798e7223d51da91aa95844b9166f34"
+    },
+    {
+      "id": "D05",
+      "name": "Marker near a rail corner",
+      "descriptor": "2bf5958a08413db1a0a0ab98aaba73dae54ff746f6a3682edb13cf5098dc6676",
+      "input": "b344dcba8ace1fe6556023f8367dbf8dbbd4e2c6e18d93513da9268951470aab"
+    },
+    {
+      "id": "D06",
+      "name": "Lens at the final cut",
+      "descriptor": "11636b54ae963e8be9f0e0ceb97c842ebb9aa6ccdb9b48d0e948d3d66671e268",
+      "input": "67c5c9fc70fd97e22bd6c8e6d9488f8100ec8173905b20472bee6db45f90d620"
+    },
+    {
+      "id": "D07",
+      "name": "Star leaving a launch plate",
+      "descriptor": "dcc72432c6d595e3750fdd3f9526c388e594a1f1e5469eb41b087758fc07fc75",
+      "input": "09a68a41a676d42fe10b25da7789d0fd05df3d2b0e64605ea4d96efa1e7253ae"
+    },
+    {
+      "id": "D08",
+      "name": "Beam at a cube vertex",
+      "descriptor": "86d47ac098ee9a8e98ae21573ef795638ee82bb8ce6285819ec29bce7fe4651c",
+      "input": "95c4b4281a25322e7e68fa0da3f4a7fa615f8f09fc88ad08c19ceade3589de67"
+    },
+    {
+      "id": "D09",
+      "name": "Ribbon behind the screen",
+      "descriptor": "5935a06244bae49f395eac8e529785453e0e2faaee920fe666103fe8e6d8f50e",
+      "input": "cd2aa0952a3523e649401bad50161f98bc5da7d4ecb5a44199dc1fbcdd0fc596"
+    },
+    {
+      "id": "D10",
+      "name": "Dolly among three arches",
+      "descriptor": "42291ab24a494f20201dd2f423fef4c7df3b077564abd8fbbb00c84bc354069f",
+      "input": "901c1598e6a0e49f4caecabd9cd3c988e5840789368aa68b4a06af18da77994b"
+    },
+    {
+      "id": "D11",
+      "name": "Lift under a fixed marker",
+      "descriptor": "5ebda980f3c8c19de4ea9004c3dc5af32581dc9d5de34aa5417147123530468e",
+      "input": "bc4b7c1989cec5bb9a48a4b6271edf5fdbfdf0465e944198d118a96a0b4e02cd"
+    },
+    {
+      "id": "D12",
+      "name": "Camera chasing a banner",
+      "descriptor": "505a0a9f6b54db0f80df1f3108e102cc19fd03fd10ce0900f1562cc11ff1cd04",
+      "input": "75ac72c16f124b22a521e10374b6cc7a938c8d59cd490807ea74bc16a6310227"
+    },
+    {
+      "id": "D13",
+      "name": "Tracking alongside a tram",
+      "descriptor": "c9f37513df1de8b54a46acf5392c597f43ae24b6277ff94fd14a043543a0995a",
+      "input": "5137417f6f6029adcb4645d8e385c7eda052ea79f90796a5ef3d17cb44923df8"
+    },
+    {
+      "id": "D14",
+      "name": "Lantern riding in a carriage",
+      "descriptor": "36b8f0e7795297929b1ba8cb35370f486aa2affd3f4af9f4cace0b757df3d1f9",
+      "input": "778ce6c55cf6f1afe1f868977f4b1b96de5ccd2c2e0899afabcbbe503a424bb0"
+    },
+    {
+      "id": "D15",
+      "name": "Stage wings closing",
+      "descriptor": "d7b3784b56a5c429203ef0fd665ad369bc2739fa2d81f5cb5809ed5af649981a",
+      "input": "25acf171bf43afdeea3811ed62c17e348c84ea1d4e0a7246160b07f46ad640fb"
+    },
+    {
+      "id": "D16",
+      "name": "Retracting curtain",
+      "descriptor": "06de80c4d93200309f7ea814f89ee3c9d1be99f73daf916dc15561507727236c",
+      "input": "7c37773bb89957822f3d8ca394a36e96455b54526c5fc84f480a0fe4287912a2"
+    },
+    {
+      "id": "D17",
+      "name": "Two flats meeting on cue",
+      "descriptor": "f9afff02991a420f98fcd2ed5a2468b2663686b81e411161afb384449fcae6eb",
+      "input": "202f400fa5537eb5c239b1f2591513892658fca108c24e539d18912a73eeef69"
+    },
+    {
+      "id": "D18",
+      "name": "Shutter just beyond the cut",
+      "descriptor": "11c0108f319950e2cbbb0289aec027e4a8f1e9248e110dddb13b0fbb32c4c542",
+      "input": "5ff7a267e6db511a294ebf4a7fa18064224f11fdc55c0764b2c250f5aa119afa"
+    },
+    {
+      "id": "D19",
+      "name": "Rising prop under a drone",
+      "descriptor": "57ed646683dda9105a9b8f49933ac0b61deb176b43ddd82f6e69a3333d399887",
+      "input": "7513bd2b2a178be47542a8f76e8a86a9162af638adbdac343dc4d18f61f62929"
+    },
+    {
+      "id": "D20",
+      "name": "Windborne seed at the pier",
+      "descriptor": "4ac7fab83db3f8d7c1c58e198b11524d0b00e35a38d7ec2eb548ccde7717e175",
+      "input": "68143331c2ee4f6a874c9f347688f7f97bbeef90e8af88dd16d6dedcf19cd50d"
+    },
+    {
+      "id": "C01",
+      "name": "Keep the seated interview framing",
+      "descriptor": "c9df535a8139bfa4fcdd704ffcb1a3dbfd39fb406cbbee03571f2de82004185d",
+      "input": "2e48e9b4087c35f328ad8532daa28fcd4c8c90de90e9636ac4d9df4c2d498fc9"
+    },
+    {
+      "id": "C02",
+      "name": "Fit a watch movement in a macro shot",
+      "descriptor": "0647e6ed536704b9fff2e6d808bbe8c58a2b43a6cca0717ac7e5363a67e99de9",
+      "input": "45e496a7ba88a87cd368c6c689f16bd5215663d235cb2b31dd08f96391e6600b"
+    },
+    {
+      "id": "C03",
+      "name": "Include the rail on an ultra-wide deck shot",
+      "descriptor": "1b5f16bcf0a8316c7535e9b6a3a41367e86c0ef9546ff6794926c22e49ee36e5",
+      "input": "622b42cfbda8ad45056fa7d0c2e607439f280d29c6d3490d3f91ad8405230363"
+    },
+    {
+      "id": "C04",
+      "name": "Clear the near plane at the probe tip",
+      "descriptor": "2d09a18c240bedf3bdce894e7ce133d76974834ba28ec7fab9ba1b5ba943ec0a",
+      "input": "43b7e243d2a6ab90ab7a159e3b7459e40b0816509254efac7bdd4d804677bd62"
+    },
+    {
+      "id": "C05",
+      "name": "Hold the soloist and the distant chorus",
+      "descriptor": "109ba513932449078d207fec1dd3183b13dac741c15779e209ffb6339c3a19b5",
+      "input": "1198c3a3512f89135b530afc34a492c390c399848ec80712d0df1bdd961ee101"
+    },
+    {
+      "id": "C06",
+      "name": "Leave room for portrait video controls",
+      "descriptor": "a89aa8896142f01666c2df66c4cd26acdd6e8089cb84145906a7b2f17906e42c",
+      "input": "1fcea9c843975c98c0af7266f8961aa25bf870075191092350a9529f6005f313"
+    },
+    {
+      "id": "C07",
+      "name": "Keep the dancer's shoes above subtitles",
+      "descriptor": "66e85570255b20d03d412d6c7b6cce4c55fac0cd0c23e13e5663df6e3c77e0a8",
+      "input": "ba4fc0c9bcbb4ba64fe2fc1d3d0924c0dbebb5e2c9f49098f404288d08611089"
+    },
+    {
+      "id": "C08",
+      "name": "Track the ball across its sampled arc",
+      "descriptor": "bcbb26d670b241e40cb7baddeda7b0dded225734b8b55eac2f0fcd6aa3ee2a09",
+      "input": "92159c6510d8df1008592e2b35960e0dec498de5f4538c5f3800c06c194b7f78"
+    },
+    {
+      "id": "C09",
+      "name": "Preserve both rooflines from street level",
+      "descriptor": "42cdcd41cab2acbf374d544ffde1878ef29c8a718ed5231620354c34bbd5ab4b",
+      "input": "5b458d215f9f7925785127e0b8e4bf8a3f9c93d0b9bea4501d2e1dac94454c29"
+    },
+    {
+      "id": "C10",
+      "name": "Frame a recipe from directly overhead",
+      "descriptor": "ed6adb41fe257eecb0358b0a09925fddc0aaba61d3be97433c9d2c6f888bac97",
+      "input": "7bc8f29718368ffe530c4dbdd737d317a4fb4843a65b3e142d31616004520149"
+    },
+    {
+      "id": "C11",
+      "name": "Keep the full board in a banked shot",
+      "descriptor": "b9e5010eb48fc255092776fa82d85f4038c3a3f1527c4821adafe88056475042",
+      "input": "d79f0ce970065877694f7389cd188e97c08057838bc153f9f905a0c0049c2b39"
+    },
+    {
+      "id": "C12",
+      "name": "Reserve a left title on the reverse angle",
+      "descriptor": "13b57e2d497b147f4a9c1ffc6be6e3a842de6ea6f1187b0afba1fb4632470528",
+      "input": "8543a83f34275bf6a5966525b42c69a49f714f67cc9449a3bda6abed40b4a735"
+    },
+    {
+      "id": "C13",
+      "name": "Follow two runners through a long lens",
+      "descriptor": "e52cf15fb88545805e62f5e380ef4fda069f87af356530a07c73dbd3c8b91e5a",
+      "input": "ad53381b8f4a16496e3ea952dd00d23dd85c89e303d2cfb1986812722f8d9e86"
+    },
+    {
+      "id": "C14",
+      "name": "Recover a dolly shot inside the doorway",
+      "descriptor": "4d4fcbc83b60f7926740965740949172fa3abead75d70b0c05116196bbedc507",
+      "input": "3b7db163fbc5233f398f80a89c101aa6ae6c73e625c48e0d29d9fbd57debbe86"
+    },
+    {
+      "id": "C15",
+      "name": "Confine a logo to the right half",
+      "descriptor": "2fad098a6b3717ddd2fcea299551a59846c7110fba373b7851e945118c24cc91",
+      "input": "4ae2caf6620c48c7f0291b399a4a124abc6e591cc080c872b75da57ad178ca45"
+    },
+    {
+      "id": "C16",
+      "name": "Place a sign inside a right sidebar",
+      "descriptor": "222b2804ec31dbc000f8b5ab7b96316c9f87d9c09f9001c7bf4200927fb7cd09",
+      "input": "d47b315cf68ceeed219cb8e902b1f56341124fdee260625a123fd94745b54ef2"
+    },
+    {
+      "id": "C17",
+      "name": "Fit both pennants in an upper banner",
+      "descriptor": "47731d827c02f81b59668d01ac58247fc45d18ec4ac86698ad590f4fdf25ba5c",
+      "input": "35187c81b10a6dfeacbd22f28951889295f637bcd889e84c55199002641e3879"
+    },
+    {
+      "id": "C18",
+      "name": "Hold the foreground arch and the far wall",
+      "descriptor": "72a43211e6ae7585875b504b00fad46110347a08c58cc158a999e734bdd8ed1d",
+      "input": "9e9ca5e7245c54a30c7226ec1361fe66693db84c151953d5f37b9c28dbb8c730"
+    },
+    {
+      "id": "C19",
+      "name": "Align a gate with the far clip boundary",
+      "descriptor": "be0c19fb88bbc27888b24bc1f3b75f2aba7c8fd157442ccc3d87879824922c69",
+      "input": "2fef0850796b012db35be1914d9df3d1e7be9fef75b34a387ce93a145f80db75"
+    },
+    {
+      "id": "C20",
+      "name": "Protect a subpixel antenna tip",
+      "descriptor": "ec99e54707c648bea9be95b2cb5998182c1a85b25d7657f14fc9c431d8e9b26f",
+      "input": "5fca009280ad2356dd9fda6a7e9ee9912662dc9bd1f28eccd791951d444f6318"
+    },
+    {
+      "id": "S01",
+      "name": "Isolated sync clicks",
+      "descriptor": "f2aa89c7572a949cf00b56f2c1f88c4c9a21af239f11edcb6506ccbf5f83d06f",
+      "input": "01f8d25aa1a89b3fe8b62621786de62b9814031a8487c73a9e6fd5fdfdb0652d"
+    },
+    {
+      "id": "S02",
+      "name": "Early clap pickup",
+      "descriptor": "1c5d914e2e842b65d80a9265ef04e4315474bf2cc27ec5e038f3785d4d805533",
+      "input": "5c7558ac8be93212421fc0ec112747655e9e9607aa7edc4baa0d800ecf34424f"
+    },
+    {
+      "id": "S03",
+      "name": "Simultaneous feeds",
+      "descriptor": "07b116a0642117a5ae6c005e850ae67e89aa2c837f8b16a73f9626a920cb4b95",
+      "input": "464e2fdb988f0013072512b341e479331a5b194b5732cb73ebbf241b4826847d"
+    },
+    {
+      "id": "S04",
+      "name": "Muted second recorder",
+      "descriptor": "e4d25beb28b2f6c50df569f4907866205c6aab5dad74c0ae1bee3acec8502260",
+      "input": "ea2aa078c62b72e875c836830ca06b139bcaa0a96a939d311c897235097768eb"
+    },
+    {
+      "id": "S05",
+      "name": "Quiet one-sample lead",
+      "descriptor": "6db9fe947eaf87ea893f81cf943de0913d51623255dda2eeedc78a565ade77d9",
+      "input": "2c561a65303f278bc8b29a74c1669c2582c08dbc88209f8cb04a89bf15b4943a"
+    },
+    {
+      "id": "S06",
+      "name": "Reversed polarity with DC",
+      "descriptor": "6389f29bde1298053b2e8089971845ee4c1a3874bf6d8f54ff37304c20501d85",
+      "input": "ccd3c4f3ff7d5bac01bd8eba729687438d40013f46a0dbfb765a978c90e8615f"
+    },
+    {
+      "id": "S07",
+      "name": "Overloaded preamp",
+      "descriptor": "e47fc96ae1b877cdb7016f5fb04c5c1cf11189a4bc3267e174ced40405dfc481",
+      "input": "0c6e61a05c4cc054b7046521e0e901afa0f84ad34fc1b8cc438ed4f9d954d567"
+    },
+    {
+      "id": "S08",
+      "name": "Buried shared signal",
+      "descriptor": "40f76135aca4c6a12d8bb52df3a7ea502da9d42431d3d1806264421eabdd1e3d",
+      "input": "25a8253f7600e4bd1184865ea6fb3bc065372046e323df9508b1d6cd32e2eedc"
+    },
+    {
+      "id": "S09",
+      "name": "Noisy field pair",
+      "descriptor": "9d1c0ba7f396e33e10b6271d34aca0d8dd8ba16486de6e5d0215d73c1143b3a5",
+      "input": "51d43e6fa88324a47e9c2a43b724b4e7237b08365744dc2a4e9f4ff031c8a4f9"
+    },
+    {
+      "id": "S10",
+      "name": "Weaker wall reflection",
+      "descriptor": "3aab7a7889c0d2975c27146e7da73e952451073d3b1ca44d1c7551c44389174c",
+      "input": "3f77e481cc29593d0ea53f3ad76234f65eb3903c1dbc828dc90c449c4af1489c"
+    },
+    {
+      "id": "S11",
+      "name": "Two equal arrivals",
+      "descriptor": "95f43dc806cc1dfc9894996258e9256ce487d8530f5ab13bea8f2420f21f39cc",
+      "input": "d797fcfb9af78dda8525c6655cc4bdefc9ddcce8cffb6facbb9847953e23319a"
+    },
+    {
+      "id": "S12",
+      "name": "Partial recorder dropout",
+      "descriptor": "e4ca5d133a8720f09ad6758f2a48e96adaca35ecd5e95be88bdc0e07ef609897",
+      "input": "2aa8be1c61ceab44d4de4f298db3ee1fbd9f16ae5a23ca452b2a2700df4b4115"
+    },
+    {
+      "id": "S13",
+      "name": "Filtered early boundary",
+      "descriptor": "4b8f7771fd10d1f6baaa9632836691446911f0f5e496d48e7a70ac9135e59d42",
+      "input": "be1276f1db665dc33cd9849b9c9fab4e834c6a6bef6165d315ca7b57f1f99263"
+    },
+    {
+      "id": "S14",
+      "name": "Late search boundary",
+      "descriptor": "e32029bdb3fa919ddb7d61b30dd2cb21c3652d8a6d310362d0a213111c83a157",
+      "input": "b43580e59dcfb3630b774be2d3c978856b0c2789b69720bedb2892e2b988287e"
+    },
+    {
+      "id": "S15",
+      "name": "Unrelated rooms",
+      "descriptor": "a54f3d193cff6fca9f9e6ca8bff14dd240aaee0dc8d388408b2d32753dcc3045",
+      "input": "f15760efbebdf1a1a6bb64f1a385ab4dc0e031c9f3642af82fcf6a9989b13126"
+    },
+    {
+      "id": "S16",
+      "name": "Broad low-pass peak",
+      "descriptor": "d717a35ff0bb15df431d23a2597181bbd1f2d96add4421c86bd84fe0b627c750",
+      "input": "a0c646db7459f5a79e23b47565596e28a08e4b10b75647567b33753d9547776f"
+    },
+    {
+      "id": "S17",
+      "name": "Flat reference between edits",
+      "descriptor": "68652cf7c30883a2e5fa62f553c77ad2261749890734933d4592bb28bef101fd",
+      "input": "022b531aec8657f1535b8bee67514d3cfe2799539d52bd0c4fc7e803d82aed22"
+    },
+    {
+      "id": "S18",
+      "name": "Repeating machine cycle",
+      "descriptor": "b4997eecbcab0fe3420a7df9410e24481c1b6e524a8616518b1d2abd43c887d6",
+      "input": "67ac98c7b9430e86ffda7f2c1aa1607f4f6615ab7ccc12f85b37029b35196822"
+    },
+    {
+      "id": "S19",
+      "name": "Outside search interval",
+      "descriptor": "b0c0198d146dae38011c93e0e7c1e74cc0cb90c3072c4f3688e1bf5e8384ac7e",
+      "input": "90c76575bc75b59cc6e7be1a668a0b93aa621f59fe79e808fe14ccca580030ed"
+    },
+    {
+      "id": "S20",
+      "name": "Eight-second preroll",
+      "descriptor": "5973b882fde7bdfae5db88ba4e2447d3b7f5f16ba4a53eda814858f338caab2d",
+      "input": "10e1652c950780115ffb9d97f814927fc19993dc6b85768400e0cebcae4f3a65"
+    },
+    {
+      "id": "P01",
+      "name": "Retain hidden colour under two empty layers",
+      "descriptor": "a76bc754635880e6a7d4f741feacf695672c0175cb043f5e6285c89b40b3b401",
+      "input": "2e9228fbc98cbf118b73d0084408779b59ab6304af9f5b6a0b39494704399e58"
+    },
+    {
+      "id": "P02",
+      "name": "A single transparent light over empty film",
+      "descriptor": "88242ef59f5ac733cbad8c2b3b25f50d4dc41a802404c847e0fd2bc293a2fe6e",
+      "input": "15fb4c0a9d5c2673fa648011a60f8092939586ec26649d62f40a6f6a1e673922"
+    },
+    {
+      "id": "P03",
+      "name": "A hard cut at an odd width",
+      "descriptor": "098eca3f820d95fa845c06d43a6eafd1aa48c75e9238cb5ab03ce6948b7bb032",
+      "input": "0a9efab737663ee97996f7bd52f5802eb98761c66b6953477a7187f44891b0f6"
+    },
+    {
+      "id": "P04",
+      "name": "Replace every pixel with a solid plate",
+      "descriptor": "7c002b202bef23d3bccc77c4ed135fa59f207833533cf657718c14c190b40a66",
+      "input": "0889c90750a0190faa08b864a3931ab4c1629548112ab9da3c89dbe4fbbc36cf"
+    },
+    {
+      "id": "P05",
+      "name": "A 50 percent wash on a photograph",
+      "descriptor": "feb981a6f7c3d51f238c2ecd728562a830dd417c857aa84d0fc056e5ebac1712",
+      "input": "8d3be512f2fb39a7bd2695db195080523052ccacf2c70a29a761e6d3c182cae8"
+    },
+    {
+      "id": "P06",
+      "name": "Soft mask on a transparent canvas",
+      "descriptor": "535da27620106ecd52018ab321aa243eb0bee6b495ae120cdbfdae920721c8f7",
+      "input": "6b47449207a7fd828fa7c9f0c4686e874f93bcff1bfd195aeb7de3a4c1678828"
+    },
+    {
+      "id": "P07",
+      "name": "Coverage barely above the noise floor",
+      "descriptor": "174ea705436232ae74ff7c12979357d71a22480f71bc3df47a2754cb21fa91b6",
+      "input": "953defa34e8b220e9b48d01dbb2968d834f4a5fb5210a934b17d52f8f43d1678"
+    },
+    {
+      "id": "P08",
+      "name": "Nearly opaque transition",
+      "descriptor": "df00664cc9a18d8e8f604c2045ff2f662a0672ab923e29eacc40c5fb737cae83",
+      "input": "e3f672661c8e4cef32e258cf5a2445dc49e3a6fe7b69bbace6c65e5f231b2b37"
+    },
+    {
+      "id": "P09",
+      "name": "Opposing alpha ramps",
+      "descriptor": "a2336fccad6901858c858158c18dedcf397c44f1055b2852765eb95d367ea3f6",
+      "input": "cb18c9f9e32cab5719d759ea02ba40b54c98ddebddae2279d587555cad40e2f6"
+    },
+    {
+      "id": "P10",
+      "name": "Transparent padding around an inset",
+      "descriptor": "432064d805cf83ab58b58f6403a5362947b098bf8a2265fe6b5d5c6c2de13f3f",
+      "input": "531dc644a349d7cf4bf3392e27c4031052694bc1f56d4ce6c2aff96d5426d57c"
+    },
+    {
+      "id": "P11",
+      "name": "Portrait with two veils",
+      "descriptor": "0cecb4ec55216f88a3c4ecd6ba8f9048fe0cfc04902d795f8ba2aa4882eae541",
+      "input": "f72ec35ac4463ff9f14766d04bb1d314537f13d5a301ac3fefc85f4f8a7ac0b4"
+    },
+    {
+      "id": "P12",
+      "name": "An empty middle layer",
+      "descriptor": "cc3c05d04042ab0ffa05cb725ae28152541d97a82be5d6bc4b3c32ebba98a2ca",
+      "input": "afeb20bb3427f27f6a072345caaedb1fbcf1a3ff80e091d64c11422363646b9c"
+    },
+    {
+      "id": "P13",
+      "name": "An opaque card between two cut-outs",
+      "descriptor": "71d8462d8bae24156a20a97fda9da8da3c62d49f9360d490c8194f1ac36dc4b3",
+      "input": "3cc8c654fa517d6fb7fab2372348d637ea4a516cfbd724dd1c3f711014f29ecc"
+    },
+    {
+      "id": "P14",
+      "name": "Two fractional edges on a matte",
+      "descriptor": "efbe6c30ad6878b98e914d9251b032f58e0a83186d2850b91d51639fd6324d3c",
+      "input": "d6d949ef5645c36fe42972e0f8a31c013dd11ff5107b66068b79e16ffa6c8621"
+    },
+    {
+      "id": "P15",
+      "name": "A guide overlay with sparse marks",
+      "descriptor": "2a0df915b2bc25ac32f3dae52002456409085c50f9ce8285c1dbfd34e6b28bf9",
+      "input": "8cfe1177eb58e10c43513178e1f621fe3e3ab185da76d9fabdac5d334c147659"
+    },
+    {
+      "id": "P16",
+      "name": "HD noise over partially exposed film",
+      "descriptor": "83bdd9820d46bdb8eb90593dad816e4b94912eb685c8ecea42d4ba00c0200d48",
+      "input": "6dff44ca8a12729ae926975b4b619ffa7cf94398c4fcfb23fe08cde2ba04cb64"
+    },
+    {
+      "id": "P17",
+      "name": "Stack a mask, a veil and a cut-out",
+      "descriptor": "bc25b968f4a23a0ae271cf3de4922a85c59e6709526966a7c9de9ade120b8d69",
+      "input": "aeea086eb419bae785d6a4609d06f291214de6b74be1cc5c4c7a14f4be64b10e"
+    },
+    {
+      "id": "P18",
+      "name": "Five independent layers in a square crop",
+      "descriptor": "76e0e5bc4165d9c113feb7191b4780c04eff6e8eaf59342fed31b107d8ea3d43",
+      "input": "64239c6c005cd584ce34c36dd6ac2ccae09b08ffb2704a67a72e6c30fdb3ef43"
+    },
+    {
+      "id": "P19",
+      "name": "Full HD with uneven coverage",
+      "descriptor": "bd7eb54e9cffb6ef743926987ff87045f6f65ad7620e1035e9c3e60d128d9f4c",
+      "input": "ef6b36039a284ca138aed041231dd4da60a903010e259378a082d9786e0d08be"
+    },
+    {
+      "id": "P20",
+      "name": "Full HD composite with two soft edges",
+      "descriptor": "6523a306f7349313eee5eea4985f8bdc46dcf8559cf251032529ecb02a9358b8",
+      "input": "ae05935ab436a67be8ce3b7e27c97d30242a9e2d4447320b8a70d3f92c61b2b3"
+    }
+  ]
+}
