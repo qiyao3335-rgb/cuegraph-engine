@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 FILES = ("__main__", "engine", "timeline", "advice", "duet", "files", "history",
-         "media", "signals", "placement", "spatial", "footage")
+         "media", "signals", "placement", "spatial", "sweep", "footage")
 
 
 def build():

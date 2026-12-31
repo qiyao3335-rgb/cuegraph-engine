@@ -281,15 +281,7 @@ static void solve_all(void) {
     for (i = 0; i < job_count; ++i) solve(&jobs[i]);
 }
 
-static void quoted(const char *s) {
-    putchar('"');
-    while (*s) {
-        unsigned char c = (unsigned char)*s++;
-        if (c == '\\' || c == '"') putchar('\\');
-        putchar(c);
-    }
-    putchar('"');
-}
+#include "json_output.h"
 
 #include "view_focus.h"
 

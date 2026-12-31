@@ -28,6 +28,11 @@ python -I -B $cg run job.json
 - 核对成片用 motion，另传 --ffmpeg 和本机可信 ffmpeg 的绝对路径，同目录需有 ffprobe。例 {"op":"motion","reference":"before.mp4","observed":"after.mp4","region":[10,10,200,200],"window":[30,80],"search":[-12,24],"expected":12}。用有稳定运动差异的区域，window 左闭右开，search 两端均含。估计单位是解码帧。结合素材选用 max_mae 和 min_margin 拒绝低置信结果，不能证明整片或声音无误。
 - inventory 只读文件建清单，audit 对照内容。history.create 用新 .cgh，history.append 或 history.append_many 需最新 base_seq、base。history.get 用 seq 取回内容。不得擅自删除中断后留下的 .pending。
 
+## 连续接触
+
+- 用 {"op":"sweep","p":[-12,1,3],"v":[1200,0,0],"duration":0.0625,"boxes":[{"id":"pane","min":[13,0,2],"max":[13.03125,2,5]}],"clock":{"fps":24,"hz":48000},"explain":true}。同一坐标系，速度按秒。half 可填运动物体的三个轴向半尺寸，目标可同样给 v。只算匀速平移和轴对齐盒。
+- 用 time_exact 和 exit_exact 取闭区间。clock 的 window 左闭右开。先看 in_window，frame.count_inside 为零表示帧首没采到。sample.next 是不提前的采样，注意 next_in_window。未碰到时用 nearest 看最近距离和方向。轻量命令 cuegraph-space.exe job.json 只接受数值几何字段，去掉 clock 和 explain。需要分数输入、媒体时钟或未命中解释时用 Python。
+
 ## 字幕和录音
 
 ~~~powershell

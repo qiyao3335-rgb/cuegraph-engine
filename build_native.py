@@ -9,7 +9,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-UNITS = {"fast": ["fast.c", "subtitle.c", "wave.c"], "view": ["view.c"], "gain": ["gain.c"]}
+UNITS = {"fast": ["fast.c", "subtitle.c", "wave.c"], "view": ["view.c"], "gain": ["gain.c"],
+         "space": ["space.c"]}
 
 
 def build(compiler, unit, check=False):

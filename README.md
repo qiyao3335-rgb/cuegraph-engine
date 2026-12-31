@@ -21,6 +21,14 @@ python -I -B bin/cuegraph.pyz run example/solve.json
 
 The original single-edit CLI below remains available. The new executable is built from the files under src. The native Windows helpers are optional.
 
+### Continuous contact · 捕捉两帧之间的碰撞
+
+A spark crosses a thin pane between frame starts. Find its exact entry, exit, contact faces and the first usable audio sample. Add a moving target or an axis-aligned body. On a miss, ask for the nearest distance. [Run the example](docs/contact.md) · [C99 / C++ header](native/cg_sweep.h)
+
+~~~shell
+python -I -B bin/cuegraph.pyz run example/sweep.json
+~~~
+
 ## Try the example
 
 A tree's reflection should start falling **12 frames later**. The splash and ripples follow the reflection. The axe strike, shoreline, camera, caption and ambience stay put. Ordinarily you would trace those links yourself, convert frames to samples and make a list of cues to check.

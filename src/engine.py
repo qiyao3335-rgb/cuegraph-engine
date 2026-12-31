@@ -21,6 +21,7 @@ OPERATIONS = {
     "srt": "src shift [fps, hz, only, out]  re-time whole file or 1-based inclusive cue range",
     "wav": "src shift [fps, mode, out]  shift one interleaved PCM stem",
     "layers": "viewport layers  area and opacity after occlusion",
+    "sweep": "p v duration boxes [half, clock, explain]  continuous first contact, exit and frame/sample timing",
     "project": "viewport camera objects  project parallel cards, then measure occlusion",
     "place": "viewport [w,h], size [w,h], prefer [x,y], avoid [[x,y,w,h],...], optional insets [left,top,right,bottom] and gap, integer pixels",
     "lag": "reference observed search [window, expected, max_mae, min_margin]  measure delay",
@@ -253,6 +254,10 @@ def _dispatch(root,job,write=False,nested=False,decoder=None):
     if op in ("layers","project"):
         import spatial
         return spatial.run(job)
+    if op == "sweep":
+        import sweep
+        _fields(job,"p v duration boxes","half clock explain")
+        return sweep.run(job)
     if op == "place":
         import placement
         return placement.run(job)
