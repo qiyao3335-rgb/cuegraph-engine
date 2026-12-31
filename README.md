@@ -17,7 +17,7 @@ python -I -B bin/cuegraph.pyz run example/solve.json
 
 树倒下延后 12 帧，落水相对倒树提前 4 帧。引擎会告诉你落水相对原片应晚 8 帧，水声晚 16,000 个采样。949 组候选中有 572 组满足全部条件。命令只返回计划，原素材保持不变。
 
-[How the solver works · 时序与写回](docs/timing.md) · [100-job protocol](docs/benchmark.md) · [Full task manifest](bench/manifest.json)
+[How the solver works · 时序与写回](docs/timing.md) · [100-job protocol](docs/benchmark.md) · [Full task manifest](bench/manifest.json) · [Measurements and raw data · 实测](docs/results.md)
 
 The original single-edit CLI below remains available. The new executable is built from the files under src. The native Windows helpers are optional.
 

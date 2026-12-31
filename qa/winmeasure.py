@@ -51,11 +51,11 @@ def ticks(ft):
     return (ft.dwHighDateTime<<32) | ft.dwLowDateTime
 
 
-def measure(argv,cwd=None,stdin=None,timeout=90):
+def measure(argv,cwd=None,stdin=None,timeout=90,env=None):
     start = perf_counter_ns()
     with sp.Popen(list(map(str,argv)),cwd=cwd,stdin=sp.PIPE if stdin is not None else sp.DEVNULL,
                   stdout=sp.PIPE,stderr=sp.PIPE,creationflags=sp.CREATE_NO_WINDOW,
-                  shell=False) as child:
+                  shell=False,env=env) as child:
         try:
             out,err = child.communicate(stdin,timeout=timeout)
         except sp.TimeoutExpired:

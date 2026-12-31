@@ -1,0 +1,18 @@
+{
+  "protocol": "49399cd68e44d53663988407b4ba3015f60fd717eba8e997739f53feed13b162",
+  "group": "T",
+  "host_version": "ffmpeg version n8.1.3-1018-g945159fc5b-20261130 Copyright (c) 2000-2026 the FFmpeg developers",
+  "host_sha256": "c093e1393774bb68b78c03fd719e63f5832aa2cbf3908889a45ab7336858095e",
+  "cuegraph": "cuegraph-fast.exe",
+  "cuegraph_sha256": "bbedbb3518597e3e697102323a4732606194bb9e630b8f6f60e66eaaf0285385",
+  "scripts": {
+    "bench/runner.py": "fda10db0dc41d528269d57c93f2f195f75f9770e6be83d8b8c8687b220345c4c",
+    "qa/winmeasure.py": "502f9ff8b855da8d100c929f51a34d4fadc45b2c9428a8ca137aec11f660e53d",
+    "bench/check_media.py": "3d193006a5b7b73cbb38ecff65f570f0438cf4a8b4abdb9f39b79d419419605d"
+  },
+  "processor": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "system": "Windows-11-10.0.26300-SP0",
+  "arch": "AMD64",
+  "logical_cpus": 16,
+  "harness_python": "3.12.9"
+}
