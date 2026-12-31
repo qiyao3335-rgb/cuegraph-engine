@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 next.json
+bin/
+skill/cuegraph/scripts/*.exe
+skill/cuegraph/scripts/*.pyz
+.bench-tmp/

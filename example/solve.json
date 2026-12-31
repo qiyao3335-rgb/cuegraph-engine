@@ -1,0 +1,11 @@
+{
+  "op": "solve",
+  "scene": "@example",
+  "axes": [
+    {"id": "fall", "min": -12, "max": 60, "prefer": 12},
+    {"id": "touch", "min": -6, "max": 6, "prefer": -4}
+  ],
+  "step": "1f",
+  "keep": ["axe", "bank", "bed", "caption"],
+  "explain": true
+}

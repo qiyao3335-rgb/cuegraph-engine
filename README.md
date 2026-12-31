@@ -6,6 +6,21 @@
 
 [Try the example](#try-the-example) · [Connect an agent](#connect-an-agent) · [Scene](example/scene.json) · [Edit](example/edit.json) · [Recorded offsets](example/observed.json) · [MIT](LICENSE)
 
+## 0.3 preview · Solve two timing changes in one call
+
+The fall moves 12 frames later. The splash should be 4 frames earlier relative to the fall. How many alternatives fit the shot, which sounds need to move, and can the camera and caption stay put? Run this from the repository root with Python 3.12. No network or renderer is needed.
+
+~~~shell
+python -B build.py
+python -I -B bin/cuegraph.pyz run example/solve.json
+~~~
+
+树倒下延后 12 帧，落水相对倒树提前 4 帧。引擎会告诉你落水相对原片应晚 8 帧，水声晚 16,000 个采样。949 组候选中有 572 组满足全部条件。命令只返回计划，原素材保持不变。
+
+[How the solver works · 时序与写回](docs/timing.md) · [100-job protocol](docs/benchmark.md) · [Full task manifest](bench/manifest.json)
+
+The original single-edit CLI below remains available. The new executable is built from the files under src. The native Windows helpers are optional.
+
 ## Try the example
 
 A tree's reflection should start falling **12 frames later**. The splash and ripples follow the reflection. The axe strike, shoreline, camera, caption and ambience stay put. Ordinarily you would trace those links yourself, convert frames to samples and make a list of cues to check.

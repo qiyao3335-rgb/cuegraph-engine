@@ -1,0 +1,49 @@
+# 只取当前任务所需的一节
+
+## 通用入口
+
+在可信的素材共同父目录运行。输入用相对路径或 UTF-8 JSON，先只读预检。以下按本机路径示例，技能迁移后取本文件旁的 scripts。无需联网、服务或新安装的运行库。
+
+~~~powershell
+$tools = Join-Path $HOME '.codex/skills/cuegraph/scripts'
+$cg = Join-Path $tools 'cuegraph.pyz'
+python -I -B $cg demo
+python -I -B $cg craft scene.json 倒影 12f --keep 斧响 --keep 岸上 --evidence observed.json
+python -I -B $cg run job.json
+& "$tools/cuegraph-view.exe" --focus 主角 views.json
+& "$tools/cuegraph-gain.exe" 3 -6 0.8 -12 0.7
+~~~
+
+- 优先取完成任务所需的最短回复。已有场景用 craft，已知机位只问一个对象用 --focus，多个预检可发 {"op":"batch","jobs":[...]}。普通入口需要 Python 3.12，用 help 加操作名查字段，run - 接受单份 JSON，stream 接受只读逐行 JSON。
+- 先核对事件绑定。歧义列出候选，确认 ID 后可用 id:fall。帧与采样必须精确对齐，建议值须经确认再改。计划和观测记录分开。gate 要求所有画面、声音及保护对象的观测和文件清单。它不控制直播。
+- 获得相应授权后才保存。总是给新文件名。普通入口用 --write，craft 还需预检返回的完整 --base。Windows 原生字幕和音频命令一经调用就写新文件。失败看 JSON 的 code，不能跳过安全检查。
+- 原生视图遇到不支持、精度或格式问题用 Python 入口重新校验。素材始终保留，涉及新创作仍按当前项目的样板和音乐听评要求执行。
+
+## 时间和证据
+
+- 两个时间一起改时用 {"op":"solve","scene":"scene.json","step":"1f","axes":[{"id":"fall","min":-12,"max":60,"prefer":12},{"id":"touch","min":-6,"max":6,"prefer":-4}],"keep":["caption"]}。两项都填真实 ID，偏移按相对父项的整数步数给出。核对 world_steps 和 offsets 后再动对应的素材，preferred_ok 为假时先交出建议。explain 可列出限制，ledger 可返回完整的 plan。按需传 manifest 和 evidence。写新场景要求 --write、预检返回的 base 与新 out，同时保护现有文件。
+
+- 时间表使用 schema 1、fps、hz、半开秒区间 window 和 events。事件含 kind 与绝对 at，或 parent 和相对 offset，画面 picture、声音 sound、保护项 guard 还需正 length，逻辑锚点为 event。时刻用整数、十进制字符串、分数字符串或带单位的字符串。工程首次使用要将 ID 绑定到实际源对象，不能从计划反推测量。
+- 例 {"op":"craft","scene":"scene.json","move":{"fall":"12f"},"keep":["caption"],"evidence":"observed.json"}。先预检，失败查 inspect、query、advise。计划会指出需重做的时间范围。--evidence 核对已有测量，原视频不会因为计划自动变化。
+- 核对成片用 motion，另传 --ffmpeg 和本机可信 ffmpeg 的绝对路径，同目录需有 ffprobe。例 {"op":"motion","reference":"before.mp4","observed":"after.mp4","region":[10,10,200,200],"window":[30,80],"search":[-12,24],"expected":12}。用有稳定运动差异的区域，window 左闭右开，search 两端均含。估计单位是解码帧。结合素材选用 max_mae 和 min_margin 拒绝低置信结果，不能证明整片或声音无误。
+- inventory 只读文件建清单，audit 对照内容。history.create 用新 .cgh，history.append 或 history.append_many 需最新 base_seq、base。history.get 用 seq 取回内容。不得擅自删除中断后留下的 .pending。
+
+## 字幕和录音
+
+~~~powershell
+& "$tools/cuegraph-fast.exe" srt '原字幕.srt' '新字幕.srt' 500
+& "$tools/cuegraph-fast.exe" wav '分轨.wav' '新分轨.wav' 24000 resize
+~~~
+
+- 这两条直接写出并回读。SRT 是带符号的毫秒，整份平移。局部用普通入口，例 {"op":"srt","src":"in.srt","shift":"100ms","only":[2,2]}，编号按文件内出现次序，从 1 开始，两端包含。遇到会扩大重叠的修改先查看允许范围。
+- WAV 位移单位为每声道采样点，先核对原始采样率。例 {"op":"wav","src":"take.wav","shift":"12f","fps":24,"mode":"resize"}。fixed 保长，resize 按位移增减长度。无论哪种模式，只能裁掉数字静音。无信号则实测值为 null。每个独立分轨一个文件。单次增长最多 128,000,000 字节。原生支持普通小端整数 PCM，文件上限 512,000,000 字节。格式不兼容时先用普通入口预检。
+- 普通入口需要写文件时加 out 与 --write。用 scene、edit、event 代替 shift 可重新计算联动。外部 plan 只提供时间量，无法证明仍与当前工程一致。verified 核对本次输出，没有检验源素材选取是否恰当。
+- cuegraph-gain.exe 第一个参数为目标余量 dB，随后 1 到 64 组推子 dB（−120 到 0）、轨道归一峰值（0 到 1）。attenuation_db 是建议统一降低的正分贝值。这是线性相加的保守峰值上界，未测响度或真峰值。
+
+## 空间和避让
+
+- 二维输入例 {"op":"layers","viewport":[100,100],"layers":[{"id":"字","rect":[10,10,40,20]},{"id":"手","rect":[10,10,20,20]}]}。后项在前，支持 opacity 及矩形 mask。坐标在左上起算，rect 为 x、y、宽、高。
+- 三维输入例 {"op":"project","viewport":[1280,720],"camera":{"eye":[0,0,0],"target":[0,0,-5],"fov_y":60,"near":0.1,"far":100},"objects":[{"id":"主角","center":[1,0,-5],"size":[1,2]}]}。仅与相机平行的矩形，近者在前。
+- 视图可传 1 至 64 组上述任务组成的 batch。原生每组最多 32 个对象，UTF-8 输入最多 4 MiB。文件名从可信来源自行选取。省略文件时从标准输入读取。完整列表可去掉 --focus 和 ID。Python 等价查询为 python -I -B $cg focus 主角 views.json。
+- best.index 是可见率最高的最早机位，下标从 0 开始。best 为 null 表示所有机位都看不见。检查可见率本身，最高也可能很低。incomplete 是看不全的区间，out_of_frame 为出框，depth_clipped 为深度裁剪，masked、faded、missing 和 occluded_by 分别对应遮罩、透明度、对象缺席和遮挡者。区间左闭右开，多个原因可重叠。
+- 避让例 {"op":"place","viewport":[1920,1080],"size":[480,90],"prefer":[720,910],"avoid":[[800,850,240,150]],"insets":[64,64,64,64],"gap":12}。insets 顺序为左、上、右、下。所有输入为整数像素，最终需结合实际画面核对。
