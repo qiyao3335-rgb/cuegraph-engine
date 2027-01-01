@@ -13,8 +13,12 @@ python -B -m unittest -q test_core
 ~~~
 
 The demo uses the older single move and its recorded observations. They cannot
-validate a different solution. The reference 0.1 entry in the repository root
-was preserved for existing clients. All new agent operations live under src.
+validate a different solution. For a selected solution, capture the full successful
+**solve** response as UTF-8 JSON and supply that file as **edit** to the
+[export review](../skill/cuegraph/references/review.md). The review reconstructs
+the two offsets, checks the revision and then measures the exported signals.
+The reference 0.1 entry in the repository root was preserved for existing clients.
+The worker lives under src and the optional review script under skill/cuegraph/scripts.
 The optional Windows x64 helpers cover whole-track subtitles and PCM,
 visibility, gain, camera and contact queries, dual-track alignment and raw
 RGBA. Build with **python -B build_native.py PATH_TO_TCC.EXE** using a trusted

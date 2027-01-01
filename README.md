@@ -11,6 +11,7 @@
 | Ask the agent | Operation | Details |
 | --- | --- | --- |
 | Which cues must follow an edit? | solve, craft, check | [Timestamp constraints and evidence](docs/timing.md) |
+| Did the rendered shot really change? | review.py | [Compare picture regions and mix transients](skill/cuegraph/references/review.md) |
 | Will the shutter catch a contact between frames? | sweep | [Contact, exposure and sample timing](docs/contact.md) |
 | How far can a camera back up before losing the subject? | frame | [Continuous framing and moving boxes](docs/framing.md) |
 | Which recorder was late? | align | [PCM and WAV, polarity and ambiguity](docs/alignment.md) |
@@ -30,11 +31,36 @@ The Unreal bridge targets the UE 5.8 Python Editor API. The tests exercise a sim
 python -I -B bundle.py
 ~~~
 
-Extract **cuegraph-portable.zip**. It includes a [skill guide](docs/portable.md), the Python worker and both host bridges. No compiler or host application is required for the built-in examples. The bundle excludes media, measurements, third-party programs and the optional Windows executables. Use a new output name for a subsequent build.
+Extract **cuegraph-portable.zip**. It includes a [skill guide](docs/portable.md), the Python worker, the export checker and both host bridges. No compiler or host application is required for the built-in examples. The bundle excludes media, measurements, third-party programs and the optional Windows executables. Use a new output name for a subsequent build.
 
-In this build the portable worker is **55,568 bytes**. The archive with both bridges is **82,165 bytes**. The six optional Windows executables plus the same worker total **210,704 bytes**. These are file lengths, excluding the Python interpreter, host applications and filesystem allocation overhead. Compression and compiler versions may change the size.
+In this build the portable worker is **55,568 bytes**. The archive with the export checker and both bridges is **92,212 bytes**. The six optional Windows executables plus the same worker total **210,704 bytes**. These are file lengths, excluding the Python interpreter, host applications and filesystem allocation overhead. Compression and compiler versions may change the size.
 
 解压后进入 cuegraph 文件夹，执行 `python -I -B scripts/cuegraph.pyz demo shutter` 即可试用。便携包保留两个宿主的只读接入脚本，计时所用的原生命令按需另编译。
+
+### Check the exported cut · 直接抽查成片
+
+An old timing report can still look correct when the movies are reversed.
+The [review command](skill/cuegraph/scripts/review.py) derives target offsets from
+an edit or a chosen two-anchor solution. It independently searches both sides of
+zero in selected picture regions and first differences of the mixed audio.
+The result separates prior evidence, fresh probes and unprobed cue IDs.
+Only the selected signals are checked. Individual stems, text accuracy and the
+rest of the movie still need review.
+
+~~~shell
+python -I -B build.py
+python -B -m unittest discover -s qa -p "test_review.py" -v
+~~~
+
+With trusted FFmpeg and ffprobe on PATH the [integration test](qa/test_review.py)
+creates a tiny two-second movie pair in a temporary folder. It checks both
+directions with the same evidence. Without a decoder, only that test skips.
+To check your own exports, use the [job format](skill/cuegraph/references/review.md)
+with two short constant-rate MP4 or MOV files. No sample film is distributed.
+
+在同一段的前后两版中，选一个确实会动的区域，再选一个应保持原位的对象。
+程序会分开报告已有记录和本次实测。可用同一份回执交换新旧片，验证能否发现方向错误。
+另有[字幕三方比较与计分条件复算](docs/results.md)，均可在本地运行。
 
 ### Solve two timing changes in one call
 

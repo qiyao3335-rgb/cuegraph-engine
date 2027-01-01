@@ -32,14 +32,16 @@ class Portable(unittest.TestCase):
         self.assertEqual(first["sha256"],sha256(a.read_bytes()).hexdigest())
         with zipfile.ZipFile(a) as z:
             files=z.namelist()
-            self.assertEqual(len(files),9)
+            self.assertEqual(len(files),11)
+            self.assertIn("cuegraph/references/review.md", files)
+            self.assertIn("cuegraph/scripts/review.py", files)
             self.assertTrue(all(n.startswith("cuegraph/") and ".." not in n and
                                 not n.endswith(".exe") for n in files))
             self.assertIsNone(z.testzip())
             z.extractall(self.tmp)
         skill=self.tmp/"cuegraph"
         expected=(skill/"SHA256SUMS.txt").read_text(encoding="utf8").splitlines()
-        self.assertEqual(len(expected),8)
+        self.assertEqual(len(expected),10)
         for row in expected:
             h,name=row.split("  ")
             self.assertEqual(sha256((skill/name).read_bytes()).hexdigest(),h)
@@ -50,6 +52,12 @@ class Portable(unittest.TestCase):
         out=subprocess.check_output([sys.executable,"-I","-B",cli,"demo","shutter"],
                                     cwd=self.tmp,timeout=20)
         self.assertEqual(json.loads(out)["clock"]["sample"]["next"],1000)
+        # The standalone script must find the packaged worker from another cwd.
+        review = skill / "scripts/review.py"
+        review_job = subprocess.run([sys.executable, "-I", "-B", review, "-"],
+                                    input=b"{}", cwd=self.tmp, capture_output=True, timeout=10)
+        self.assertEqual(review_job.returncode, 2, review_job.stderr)
+        self.assertEqual(json.loads(review_job.stdout)["code"], "REVIEW_FIELDS")
 
     def test_output_is_exclusive_and_local(self):
         path=self.tmp/"keep.zip"

@@ -1,11 +1,11 @@
 ---
 name: cuegraph
-description: Use CueGraph offline to plan and verify linked timing edits, contact and shutter timing, camera framing, dual-recorder offsets and PNG layers. 用于创作前的时序、取景、碰撞、录音和图层核对。
+description: Use CueGraph to plan a shot, retime linked edits, check two exported cuts, test shutter timing, frame a moving subject, align recordings or composite PNG layers. 做动画、剪片或设计镜头时主动核对时序、取景、碰撞、录音、图层和成片偏移。
 ---
 
 # CueGraph 0.3 · Python 便携版
 
-Extract the entire archive. The skill directory contains **scripts/cuegraph.pyz**,
+Extract the entire archive. The skill directory contains **scripts/cuegraph.pyz**, **scripts/review.py**,
 two optional read-only host bridges and the license. Use a trusted Python 3.12.
 No network service, compiler or native worker is required.
 
@@ -27,6 +27,7 @@ a render. Use **--write** only when authorized, and always select a new output.
 | Move a linked event and preserve locks | craft |
 | Solve for two offsets and count legal alternatives | solve |
 | Check observations or a file manifest | check, audit |
+| Compare motion and transients in two short exports | scripts/review.py |
 | Find contact time, frame, sample and exposure | sweep |
 | Fit moving objects inside the safe area | frame |
 | Estimate a constant time offset between recordings | align |
@@ -39,6 +40,14 @@ a render. Use **--write** only when authorized, and always select a new output.
 包内 references/commands.md 中涉及 Windows 原生 EXE 的指令可跳过。
 原生命令的计时结果不代表这个便携版的速度。解码视频做 motion 检查时，
 需要另外指定可信的 FFmpeg 与 ffprobe。
+
+For two short exports with the same cut boundaries, follow **references/review.md**.
+Run **python -I -B scripts/review.py job.json --root PROJECT --ffmpeg ABSOLUTE_PATH**
+with a trusted FFmpeg and its sibling ffprobe. The job path is relative to PROJECT.
+The script derives expected offsets from an edit and measures the selected regions
+and mixed audio independently. Treat unprobed cues and individual stems as unverified.
+在修改前先确认版本和真实对象 ID，检查可以调整的范围。导出后按需抽查改动和保护项。
+遇到失败保留可复现的小例子，在修复后复查同一输入。工程修改和发布须遵守项目授权。
 
 - Blender reads a scene or the current selection. See **integrations/blender/README.md**.
   Use **scripts/cuegraph.pyz** from this folder when an explicit worker path is needed.

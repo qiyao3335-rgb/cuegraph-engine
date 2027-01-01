@@ -45,6 +45,40 @@ or end-to-end editing speed. For instance, logical writes across the
 389,750,844. Logical I/O can include pipes and omit memory-mapped reads.
 Do not infer a saving on every resource.
 
+### What changes if the cost requirements are stricter?
+
+Run **python -I -B bench/sensitivity.py** against the same files. These are
+two independent post-hoc filters on the 80 joint wins. Each retains the
+original correctness and repeatability requirements.
+
+| Extra condition | Remaining joint wins out of 100 |
+| --- | ---: |
+| Median one-call logical writes cannot increase | 40 |
+| At least 50% lower median one-call time, CPU cycles and resident time | 79 |
+
+The byte counts include pipe traffic. They cannot measure storage wear or
+electricity. These alternative thresholds do not alter the frozen protocol.
+
+### Try a local subtitle file on Windows
+
+The separate [three-way timing check](../bench/compare_srt.py) compares the
+native worker, FFmpeg stream copy and the Python CLI. Build the Python worker
+and provide the [optional Windows worker](timing.md) and a trusted FFmpeg.
+The default fixture is a generated, 33-cue bilingual SRT. To check a personal
+file locally, add **--source YOUR_FILE.srt**. Use consecutive numbers from
+1, UTF-8, at most 4,096 cues and at most 1 MiB.
+
+~~~powershell
+$ff = (Get-Command ffmpeg.exe -CommandType Application | Select-Object -First 1).Source
+python -I -B bench/compare_srt.py --ffmpeg "$ff"
+~~~
+
+Each trial shifts a temporary copy by 500 ms. All six launch orders run twice.
+The common check reads back the numbering, text and both times for every cue.
+The JSON includes the duration through verification, process counters, file
+lengths and per-round results. Timings include startup. The child counters
+exclude the parent verifier. This exercise adds no points to the scored set.
+
 ### T · Media timing
 
 [Environment and build identifiers](../evidence/raw-T.json) · [File referee and FFmpeg invocation](../bench/check_media.py)
