@@ -16,13 +16,25 @@
 | Which recorder was late? | align | [PCM and WAV, polarity and ambiguity](docs/alignment.md) |
 | What pixel will this overlay produce? | over | [PNG and raw RGBA, stored or linear light](docs/over.md) |
 
-[Agent instructions](skill/cuegraph/SKILL.md) · [Read-only Unreal Editor bridge](integrations/unreal/README.md) · [Measurement details](docs/results.md)
+[Agent instructions](skill/cuegraph/SKILL.md) · [Blender background queries](integrations/blender/README.md) · [Read-only Unreal Editor bridge](integrations/unreal/README.md) · [Measurement details](docs/results.md)
 
 **本机对照**　预先固定的 100 道任务中，原生命令单次调用 100 题达标，连同常驻计算共 80 题达标。另 20 题缺常驻对照，综合计零。题目由本项目设计，结果限于这五类操作和给出的调用方式。[原始数据、失分与复现](docs/results.md)
 
 The native tools met both the process-cost and resident-speed criteria on **80 of 100** fixed jobs. The other 20 have no equivalent resident test. These numbers are specific to the supplied workflows, adapters and hardware.
 
 The Unreal bridge targets the UE 5.8 Python Editor API. The tests exercise a simulated editor selection and the actual CueGraph worker. Live editor verification is pending.
+
+### Build a portable agent folder · 打包带走
+
+~~~shell
+python -I -B bundle.py
+~~~
+
+Extract **cuegraph-portable.zip**. It includes a [skill guide](docs/portable.md), the Python worker and both host bridges. No compiler or host application is required for the built-in examples. The bundle excludes media, measurements, third-party programs and the optional Windows executables. Use a new output name for a subsequent build.
+
+In this build the portable worker is **55,568 bytes**. The archive with both bridges is **82,165 bytes**. The six optional Windows executables plus the same worker total **210,704 bytes**. These are file lengths, excluding the Python interpreter, host applications and filesystem allocation overhead. Compression and compiler versions may change the size.
+
+解压后进入 cuegraph 文件夹，执行 `python -I -B scripts/cuegraph.pyz demo shutter` 即可试用。便携包保留两个宿主的只读接入脚本，计时所用的原生命令按需另编译。
 
 ### Solve two timing changes in one call
 
@@ -94,11 +106,13 @@ Expect `"ok": true`, `"checked": 12` and `"issues": []`. These are eight moved c
 {"id":"wash","expected_ticks":24000,"observed_ticks":0,"code":"MISMATCH"}
 ~~~
 
-The repository includes a recorded measurement set from one shot. Replaying it exercises the checker. For your own footage you supply event bindings, rendering, mixing and measurements. The CLI works on JSON and never opens a video file.
+The repository includes a recorded measurement set from one shot. Replaying it exercises the checker. For your own footage you supply event bindings, rendering, mixing and measurements. This original timeline.py entry point reads JSON. The 0.3 worker can also check motion in an explicitly supplied video region with a local FFmpeg and ffprobe.
 
 ## Connect an agent
 
-Use CueGraph when your workflow already knows which events depend on each other. Bind those relationships once and reuse them across revisions. For a one-off trim in an unstructured video, setting up the event map may take longer than editing directly.
+The portable 0.3 agent can use **run -** for one UTF-8 JSON job or **stream** for read-only JSON lines. Use **help** to list operations. Check **ok** and the operation-specific result, including infeasible bounds or a refused match, before acting. See [the command reference](skill/cuegraph/references/commands.md).
+
+For the original single-edit interface below, bind event relationships once and reuse them across revisions. For a one-off trim in an unstructured video, setting up the event map may take longer than editing directly.
 
 | Task | CLI arguments after `python -B timeline.py` | Read from stdout |
 | --- | --- | --- |
@@ -113,7 +127,7 @@ Use CueGraph when your workflow already knows which events depend on each other.
 3. Use absolute, half-open ranges, with the end excluded. Let your renderer and mixer add any further handles for temporal effects. Measure the actual output independently.
 4. Supply `base`, target `revision` and `measured` integer offsets keyed by cue ID. For valid invocations, read the JSON result and exit code. Success exits 0. A rejected edit or failed check exits 2. On `STALE_REVISION`, inspect the scene again before replanning. Missing observations fail the check.
 
-Run the [test suite](test_core.py) with `python -B -m unittest -v test_core`.
+Run the [original tests](test_core.py) with `python -B -m unittest -v test_core`. After building the 0.3 worker, run `python -B -m unittest discover -s qa -p "test_*.py" -q`. Optional host probes and their dependencies are documented separately.
 
 ## 中文上手
 
@@ -121,7 +135,9 @@ Run the [test suite](test_core.py) with `python -B -m unittest -v test_core`.
 
 示例里，水中的倒影晚倒下半秒。水纹、落叶、落水声一起推迟，斧响、岸上的树和镜头、字幕、环境底声保持原位。先运行上面的 `plan` 看改动范围，再运行 `check` 比对 12 条记录。若漏改了 `wash`，它会指出这条声音应延后 24,000 个采样点，实际位移为零。
 
-只需 Python 3.12 标准库。这里公开的是时间计算核心。示例使用已有测量记录，接入自己的工程还需要把事件绑定到绘图和混音程序，并从成片中测量位移。工具不会自动识别画面内容，也不会生成影片。
+先在源码根目录运行 `python -B build.py`，再用 `python -I -B bin/cuegraph.pyz demo shutter` 看快门能否捕捉两帧之间的碰撞。用 `demo solve` 试两个时间一起改，`demo frame` 检查抛球中途会不会出框。这些示例只需 Python 3.12 标准库。
+
+接入自己的工程，需要把事件绑定到实际绘图和混音程序，再从成片测量位移。读视频区域要提供 FFmpeg 和 ffprobe。[Blender 后台查询](integrations/blender/README.md)和 [UE 5.8 只读接入](integrations/unreal/README.md)只给建议。Blender 做过实际宿主验证，UE 目前只验证了模拟选区和真实计算程序。
 
 ## License
 

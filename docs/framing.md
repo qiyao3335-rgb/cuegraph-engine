@@ -15,6 +15,9 @@ The rail reaches the far-clip constraint at the end of the shot, so the camera
 may retreat at most 10.75 m. The two endpoints of the ball's path alone would
 incorrectly suggest that the camera can stay put.
 
+For an existing scene, use the [Blender background command or console](../integrations/blender/README.md)
+or the [read-only UE 5.8 preview](../integrations/unreal/README.md).
+
 ## Contract
 
 **frame** takes a positive integer viewport [width, height], a perspective

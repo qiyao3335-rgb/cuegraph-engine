@@ -6,3 +6,4 @@ bin/
 skill/cuegraph/scripts/*.exe
 skill/cuegraph/scripts/*.pyz
 .bench-tmp/
+cuegraph-portable.zip

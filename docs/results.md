@@ -95,6 +95,13 @@ five additional moving shots. Worst pixel overrun was 0.000115 px, with no
 depth overrun. Four infeasible shots, including one extra, were excluded
 from projection. These checks add no points. See [the procedure](framing.md).
 
+The [Blender bridge](../integrations/blender/README.md#independent-checks-in-blender)
+has its own additional selection and background-file checks. Neither the
+bridge nor any of these extra shots are part of the timed set.
+The [separate correctness report](../evidence/host-checks.json) records these
+checks with an extracted portable worker and the independent PNG tests
+against the corresponding Python source.
+
 ### S · Dual-recorder alignment
 
 [Build identifiers](../evidence/raw-S.json) · [SciPy implementation](../bench/scipy_align.py) · [Independent capture design](../bench/alignment_cases.py)
