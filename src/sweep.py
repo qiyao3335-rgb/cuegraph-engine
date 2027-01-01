@@ -114,13 +114,55 @@ def closest(axes,end):
     return min(map(measure,cuts))
 
 
+def exposure(x,y,lo,hi,rate,angle,phase):
+    """Intersect a closed contact with a half-open edit and global shutters.
+
+    Work in frame units. An aperture in frame k is [k+p, k+p+a).
+    The integral needs only a period count and one partial period.
+    """
+    a,p=angle/360,phase/360
+    left,right=max(x,lo)*rate,min(y,hi)*rate
+    end_closed=y<hi
+    included=left<right or (left==right and end_closed)
+    start=floor(left-p-a)+1
+    stop=floor(right-p) if end_closed else ceil(right-p)-1
+    count=max(0,stop-start+1) if included else 0
+
+    def integral(t):
+        k=floor(t-p)
+        return k*a+min(a,t-p-k)
+
+    span=right-left
+    seen=integral(right)-integral(left) if included else F(0)
+    # Only offer a phase for a complete, unclipped contact. Do not silently
+    # move the animation or put a closed instant on an excluded boundary.
+    proposed=None
+    if lo<=x and y<hi:
+        k=floor(left)
+        centre=(left+right-2*k-a)/2
+        fit=min(1-a,max(F(0),centre))
+        if k+fit<=left and right<k+fit+a:
+            proposed=str(360*fit)
+    return dict(angle_degrees=str(angle),phase_degrees=str(phase),
+                frames=count,first=start if count else None,last=stop if count else None,
+                exposed_s=str(seen/rate),contact_in_window_s=str(max(F(0),span)/rate),
+                fraction=str(seen/span) if span>0 else None,
+                fit_one_frame_phase_degrees=proposed)
+
+
 def clock_info(clock,first,last,duration):
     """Media windows are half-open. Physical intersections are closed."""
-    require(type(clock) is dict and {"fps","hz"}<=set(clock)<={"fps","hz","origin","window"},
+    require(type(clock) is dict and {"fps","hz"}<=set(clock)<={"fps","hz","origin","window",
+            "shutter_degrees","phase_degrees"},
             "CLOCK_FIELDS")
     fps,hz=exact(clock["fps"]),exact(clock["hz"])
     require(0<fps<=10**9 and 0<hz<=10**9 and hz.denominator==1,"RATE")
     origin=exact(clock.get("origin",0))
+    require("phase_degrees" not in clock or "shutter_degrees" in clock,"SHUTTER_REQUIRED")
+    if "shutter_degrees" in clock:
+        angle=exact(clock["shutter_degrees"])
+        phase=exact(clock.get("phase_degrees",0))
+        require(0<angle<=360 and 0<=phase<=360-angle,"SHUTTER_INTERVAL")
     if "window" in clock:
         w=clock["window"]
         require(type(w) is list and len(w)==2,"WINDOW")
@@ -140,7 +182,10 @@ def clock_info(clock,first,last,duration):
         return dict(containing=floor(t*rate),next=proposed,delay_s=str(proposed/rate-t),
                     next_in_window=lo<=proposed/rate<hi,first_inside=first_tick if count else None,
                     last_inside=last_tick if count else None,count_inside=count)
-    return dict(at_s=str(t),in_window=in_window,frame=ticks(fps),sample=ticks(hz))
+    result=dict(at_s=str(t),in_window=in_window,frame=ticks(fps),sample=ticks(hz))
+    if "shutter_degrees" in clock:
+        result["exposure"]=exposure(t,origin+last,lo,hi,fps,angle,phase)
+    return result
 
 
 def run(job):

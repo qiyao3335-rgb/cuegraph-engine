@@ -68,6 +68,8 @@ def read_group(folder,g):
         meta=json.loads(path.with_suffix(".json").read_text("utf-8"))
         if meta["group"]!=g or meta["protocol"]!=PIN:
             raise ValueError("Unrecognized contract for "+g)
+        if g in "SP" and "bench/python_host.py" not in meta["scripts"]:
+            raise ValueError("Unverified Python child counters. Use bench/python_host.py for S and P.")
         for p,h in meta["scripts"].items():
             f=(ROOT/p).resolve()
             if not f.is_relative_to(ROOT) or f.suffix not in (".py",".gd"):

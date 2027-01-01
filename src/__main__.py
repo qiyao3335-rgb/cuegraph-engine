@@ -54,6 +54,9 @@ def resolve(args,root):
                 job[k] = getattr(args,k)
         return job
     if args.mode == "demo":
+        if len(args.items)==1 and args.items[0] in ("solve","sweep","frame","shutter"):
+            from engine import _example
+            return _example(args.items[0])
         require(not args.items, "DEMO_ARGS")
         return dict(op="craft",scene="@example",move={"fall":"12f"},
                     keep=["axe","bank","bed","caption"],evidence="@example")
@@ -96,7 +99,8 @@ def main():
         if args.mode == "help":
             require(len(args.items) <= 1 and all(k in OPERATIONS for k in args.items), "UNKNOWN_OP")
             return line({"ok":True,"version":VERSION,"examples":[
-                "demo", "craft @example fall 12f --keep caption", "focus title views.json",
+                "demo", "demo solve", "demo shutter", "demo frame",
+                "craft @example fall 12f --keep caption", "focus title views.json",
                 "run job.json", "run -", "stream"],
                 "input":"UTF-8 JSON object. Supply op plus required fields. Optional fields in [].",
                 "operations":{k:OPERATIONS[k] for k in args.items} if args.items else OPERATIONS})

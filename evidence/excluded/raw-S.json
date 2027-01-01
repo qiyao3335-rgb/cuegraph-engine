@@ -1,0 +1,19 @@
+{
+  "protocol": "49399cd68e44d53663988407b4ba3015f60fd717eba8e997739f53feed13b162",
+  "group": "S",
+  "host_version": "Python 3.12.9, NumPy 2.5.5, SciPy 1.18.1",
+  "host_sha256": "3638cd6a1236660910fe5e278994d309c073fb4bb49ee061f48bd4ccaaa0a191",
+  "cuegraph": "cuegraph-align.exe",
+  "cuegraph_sha256": "d9d1aa3f4d7cd6f5d2aa4a9762eef330775f3440ebabd9f195b2e66a944f9da7",
+  "scripts": {
+    "bench/runner.py": "fda10db0dc41d528269d57c93f2f195f75f9770e6be83d8b8c8687b220345c4c",
+    "qa/winmeasure.py": "502f9ff8b855da8d100c929f51a34d4fadc45b2c9428a8ca137aec11f660e53d",
+    "bench/scipy_align.py": "6bae22d352ea6d36754d7b8939338aae46c9217ae8c52a51cda57a2af24d8bde",
+    "bench/check_align.py": "464a92b709ec4fafac29789ac5ee7c32322351cc493b19b2f117816fb9a4eb9c"
+  },
+  "processor": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "system": "Windows-11-10.0.26300-SP0",
+  "arch": "AMD64",
+  "logical_cpus": 16,
+  "harness_python": "3.12.9"
+}

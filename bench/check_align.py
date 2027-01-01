@@ -49,6 +49,7 @@ def direct(ref, obs, max_lag, min_score=.55, min_margin=.1) -> dict:
     sx = sum(x)
     xx = n * sum(a*a for a in x) - sx*sx
     best = second = 0.0
+    candidates = 0
     lag = None
     if xx:
         for shift in range(-limit, limit + 1):
@@ -58,6 +59,7 @@ def direct(ref, obs, max_lag, min_score=.55, min_margin=.1) -> dict:
             yy = n * sum(b*b for b in window) - sy*sy
             if not yy:
                 continue
+            candidates += 1
             xy = n * sum(a*b for a, b in zip(x, window)) - sx*sy
             score = min(1.0, abs(xy) / sqrt(xx * yy))
             if lag is None or score > best:
@@ -65,5 +67,6 @@ def direct(ref, obs, max_lag, min_score=.55, min_margin=.1) -> dict:
             elif score > second:
                 second = score
     margin = best - second
-    ok = lag is not None and best >= min_score and margin >= min_margin
+    ok = (lag is not None and best > 0 and min_score-best <= 1e-14
+          and min_margin-margin <= 1e-14 and (candidates == 1 or margin > 1e-14))
     return dict(ok=ok, lag_samples=lag if ok else None, score=best, margin=margin)

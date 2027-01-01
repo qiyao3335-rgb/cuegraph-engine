@@ -1,0 +1,20 @@
+{
+  "protocol": "49399cd68e44d53663988407b4ba3015f60fd717eba8e997739f53feed13b162",
+  "group": "P",
+  "host_version": "Python 3.12.9, Pillow 13.0.0, NumPy 2.5.5",
+  "host_sha256": "805fd29612c221ebea570d372ec5ed46093c25a1033f1765de9b2f8103868886",
+  "cuegraph": "cuegraph-over.exe",
+  "cuegraph_sha256": "69a3648db528c1c11aa743fd7dd4366f7553e7412eb9074c7d35490adfd38683",
+  "scripts": {
+    "bench/runner.py": "fda10db0dc41d528269d57c93f2f195f75f9770e6be83d8b8c8687b220345c4c",
+    "qa/winmeasure.py": "502f9ff8b855da8d100c929f51a34d4fadc45b2c9428a8ca137aec11f660e53d",
+    "bench/pillow_over.py": "d4398a962dd6c4b68b9c884a424f0c4ab39791983f3128211fb6a2ef690c4e00",
+    "bench/check_over.py": "1471248f7d675b8e5cdbf1bae2a15e625cdbad6453a0499c7dfe088302189fd3",
+    "bench/python_host.py": "f906df6ec9a5099eae99631594e9776054d31ccb8f924477c521c5ef77d53196"
+  },
+  "processor": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "system": "Windows-11-10.0.26300-SP0",
+  "arch": "AMD64",
+  "logical_cpus": 16,
+  "harness_python": "3.12.9"
+}

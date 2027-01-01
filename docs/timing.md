@@ -15,9 +15,17 @@ python -B -m unittest -q test_core
 The demo uses the older single move and its recorded observations. They cannot
 validate a different solution. The reference 0.1 entry in the repository root
 was preserved for existing clients. All new agent operations live under src.
-Optional Windows x64 helpers for whole-track subtitles, PCM, visibility and
-gain can be built with **python -B build_native.py PATH_TO_TCC.EXE** using a
-trusted local TinyCC 0.9.27 installation. Native tests skip absent binaries.
+The optional Windows x64 helpers cover whole-track subtitles and PCM,
+visibility, gain, camera and contact queries, dual-track alignment and raw
+RGBA. Build with **python -B build_native.py PATH_TO_TCC.EXE** using a trusted
+local TinyCC 0.9.27 installation. To reproduce the numerical workers used
+in the comparison, add **--gcc PATH_TO_GCC.EXE** for MinGW-w64 GCC 16.2.
+Native tests skip absent binaries. Instructions and raw data are in
+[the measurement report](results.md).
+
+For a portable bundle outside the repository, use **demo solve**, **demo
+sweep**, **demo frame** or **demo shutter** after the path to the zipapp.
+These examples are embedded. They create no files and need no media.
 
 ## 阅读结果
 

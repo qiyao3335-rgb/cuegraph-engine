@@ -65,7 +65,9 @@ def solve(reference, observed, max_lag, min_score=.55, min_margin=.1):
     best = float(scores[peak])
     scores[peak] = 0.0
     margin = best - float(scores.max())
-    ok = best >= min_score and margin >= min_margin
+    eps = 1e-14
+    ok = (best > 0 and min_score-best <= eps and min_margin-margin <= eps
+          and (margin > eps or np.count_nonzero(valid) == 1))
     return dict(ok=ok, lag_samples=peak - max_lag if ok else None,
                 score=best, margin=margin)
 

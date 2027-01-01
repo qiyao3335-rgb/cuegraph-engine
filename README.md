@@ -1,18 +1,38 @@
 # CueGraph Engine
 
-**Plan an audio and video timing edit, then check what actually moved.** CueGraph is a Python CLI for AI agents and editors. Give it a JSON timeline and one change. It traces linked cues, calculates video frames and audio samples, and reports any measured offsets that disagree with the plan.
+**Plan and verify a shot with small, local JSON requests.** CueGraph is a headless tool for AI agents and editors. Link picture and sound, check a camera move, find contact between frames, align two recordings or composite a PNG. Python 3.12 and its standard library are enough for the portable worker. No server or account is needed.
 
-**一句话用途**　把一个动作延后，立即列出哪些画面和声音要跟着挪、哪些必须留在原位。接入实测数据后，还能找出漏改的那一轨。[中文上手](#中文上手)
+**给创作助手用的离线引擎**　改一个动作，先算哪些画面、声音需要跟着挪。再检查相机能否拍全、快门能否赶上碰撞、录音该往哪边对齐。接入实测数据后还能定位漏改的音轨。[中文上手](#中文上手)
 
 [Try the example](#try-the-example) · [Connect an agent](#connect-an-agent) · [Scene](example/scene.json) · [Edit](example/edit.json) · [Recorded offsets](example/observed.json) · [MIT](LICENSE)
 
-## 0.3 preview · Solve two timing changes in one call
+## CueGraph 0.3
+
+| Ask the agent | Operation | Details |
+| --- | --- | --- |
+| Which cues must follow an edit? | solve, craft, check | [Timestamp constraints and evidence](docs/timing.md) |
+| Will the shutter catch a contact between frames? | sweep | [Contact, exposure and sample timing](docs/contact.md) |
+| How far can a camera back up before losing the subject? | frame | [Continuous framing and moving boxes](docs/framing.md) |
+| Which recorder was late? | align | [PCM and WAV, polarity and ambiguity](docs/alignment.md) |
+| What pixel will this overlay produce? | over | [PNG and raw RGBA, stored or linear light](docs/over.md) |
+
+[Agent instructions](skill/cuegraph/SKILL.md) · [Read-only Unreal Editor bridge](integrations/unreal/README.md) · [Measurement details](docs/results.md)
+
+**本机对照**　预先固定的 100 道任务中，原生命令单次调用 100 题达标，连同常驻计算共 80 题达标。另 20 题缺常驻对照，综合计零。题目由本项目设计，结果限于这五类操作和给出的调用方式。[原始数据、失分与复现](docs/results.md)
+
+The native tools met both the process-cost and resident-speed criteria on **80 of 100** fixed jobs. The other 20 have no equivalent resident test. These numbers are specific to the supplied workflows, adapters and hardware.
+
+The Unreal bridge targets the UE 5.8 Python Editor API. The tests exercise a simulated editor selection and the actual CueGraph worker. Live editor verification is pending.
+
+### Solve two timing changes in one call
 
 The fall moves 12 frames later. The splash should be 4 frames earlier relative to the fall. How many alternatives fit the shot, which sounds need to move, and can the camera and caption stay put? Run this from the repository root with Python 3.12. No network or renderer is needed.
 
 ~~~shell
 python -B build.py
 python -I -B bin/cuegraph.pyz run example/solve.json
+python -I -B bin/cuegraph.pyz demo shutter
+python -I -B bin/cuegraph.pyz demo frame
 ~~~
 
 树倒下延后 12 帧，落水相对倒树提前 4 帧。引擎会告诉你落水相对原片应晚 8 帧，水声晚 16,000 个采样。949 组候选中有 572 组满足全部条件。命令只返回计划，原素材保持不变。
@@ -36,6 +56,12 @@ Fit a fixed perspective camera to moving points. Leave space for titles, find th
 ~~~shell
 python -I -B bin/cuegraph.pyz run example/frame.json
 ~~~
+
+### A contact you can hear but miss on camera · 有声无影
+
+In **demo shutter** a spark touches a pane at exactly 1/48 s, audio sample 1000 at 48 kHz. The 180° shutter has just closed. Change **phase_degrees** to the returned **"7209/80"** in a copy of [the job](example/shutter.json) to cover the whole contact without moving the event or its sound.
+
+**demo shutter** 中，火花碰到玻璃时，第一帧的快门刚好关上，下一帧又来不及。把开启相位改成 90.1125° 就能让整段接触落进曝光时间。这里核对的是几何和时间，实际成像还受遮挡、亮度和渲染采样影响。
 
 ## Try the example
 

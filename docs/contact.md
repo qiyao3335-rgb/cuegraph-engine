@@ -65,6 +65,41 @@ the collision. Frame labels and samples are zero-based.
   **last_inside** and **count_inside** cover instants inside both contact and
   playback window. A sample instant is not a finite shutter exposure.
 
+## Will the exposure include the contact?
+
+Use **python -I -B bin/cuegraph.pyz demo shutter** from any working directory
+with the correct path to the built program. The [example](../example/shutter.json)
+models a global shutter for each frame. A 180° shutter opens for half a frame.
+At 24 fps and phase 0°, it closes at exactly 1/48 s. The pane contact then
+falls in the closed half, even though the audio cue above is timed correctly.
+
+The result under **clock.exposure** reports zero exposed time. A value of
+**7209/80** degrees (90.1125°) for **phase_degrees** would centre the
+contact in the first exposure. Copy that exact string into the job and run it
+again. The measured geometric overlap becomes 1/38400 s, with the same frame
+starts, contact times and sample 1000. CueGraph only calculates this setting.
+
+- **shutter_degrees** is the open angle in (0,360]. **phase_degrees** is
+  the delay from a frame start in [0,360 − open angle]. Use integers or
+  exact decimal or fraction strings for the clock. Omit both to skip the check.
+- Exposures include their opening instant and exclude their closing instant.
+  **frames**, **first** and **last** count intersections including isolated
+  touches. **exposed_s** is the total duration. **fraction** compares this
+  with the contact inside the playback window. It is null for zero duration.
+- **fit_one_frame_phase_degrees** suggests a centred phase, constrained
+  to the allowed range, only if one opening can contain the full closed
+  contact. A clipped event or contact spanning a frame boundary gives null.
+- For frame time t, phase p and open fraction a, write k = floor(t − p).
+  The integral of the open indicator up to a constant is
+  k × a + min(a, t − p − k). Subtract at the two endpoints. Even a very
+  long shot uses a constant number of rational operations.
+
+This check excludes rolling shutters, occlusion, brightness, lens effects
+and the renderer's temporal sampling. An overlap alone cannot establish
+that a particular rendered pixel will show the event. The optional
+[UE 5.8 editor bridge](../integrations/unreal/README.md) passes these settings
+to the Python worker without changing the scene.
+
 ## Native worker and host applications
 
 ~~~powershell

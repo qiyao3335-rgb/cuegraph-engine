@@ -8,7 +8,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 FILES = ("__main__", "engine", "timeline", "advice", "duet", "files", "history",
-         "media", "signals", "placement", "spatial", "sweep", "framing", "footage")
+         "media", "signals", "alignment", "placement", "spatial", "sweep", "framing", "footage",
+         "png8", "plates")
 
 
 def build():
@@ -16,7 +17,7 @@ def build():
     package.parent.mkdir(exist_ok=True)
     inputs = {n+".py":ROOT/"src"/(n+".py") for n in FILES}
     inputs["LICENSE"] = ROOT/"LICENSE"
-    for n in ["scene","edit","observed"]:
+    for n in ["scene","edit","observed","solve","sweep","frame","shutter"]:
         path = "example/"+n+".json"
         inputs[path] = ROOT/path
     with tempfile.NamedTemporaryFile(dir=package.parent, delete=False) as tmp:

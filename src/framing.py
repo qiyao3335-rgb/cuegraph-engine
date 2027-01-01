@@ -1,4 +1,4 @@
-"""A single camera retreat that contains all points over a complete shot."""
+"""A single camera retreat for points and translating world boxes over a shot."""
 from fractions import Fraction as F
 from math import hypot, isqrt, radians, tan
 from spatial import _cross, _dot, _delta
@@ -51,20 +51,26 @@ def points(job,eye):
     seen=set()
     rows=[]
     for item in data:
-        require(type(item) is dict and {"id","xyz"}<=set(item)<={"id","xyz","v","a"},
+        require(type(item) is dict and {"id","xyz"}<=set(item)<={"id","xyz","v","a","half"},
                 "SPATIAL_FIELDS")
         require(duration>0 or not ("v" in item or "a" in item),"MOTION_DURATION")
         name=identifier(item,seen)
+        half=vec(item["half"]) if "half" in item else None
+        if half is not None:
+            require(min(half)>=0,"SPATIAL_SIZE",id=name)
         rows.append((name,_delta(vec(item["xyz"]),eye),
                      vec(item["v"]) if "v" in item else ZERO,
-                     vec(item["a"]) if "a" in item else ZERO))
+                     vec(item["a"]) if "a" in item else ZERO,half))
     return rows,duration
 
 
 def minimum(normal,offset,point,duration):
     """Exact minimum of the signed plane residual once the lens is known."""
-    _,p,v,a=point
+    _,p,v,a,half=point
     start=_dot(normal,p)+offset
+    # The supporting corner is fixed for this plane throughout translation.
+    if half is not None:
+        start-=sum(abs(n)*h for n,h in zip(normal,half))
     if not duration:
         return start,F(0)
     speed,acc=_dot(normal,v),_dot(normal,a)
@@ -76,6 +82,14 @@ def minimum(normal,offset,point,duration):
     if change<0:
         return start+change,duration
     return start,F(0)
+
+
+def witness(point,normal,edge,t):
+    row=dict(id=point[0],edge=edge,t=float(t))
+    half=point[4]
+    if half is not None:
+        row["corner"]="".join("+" if n<0 and h else "-" for n,h in zip(normal,half))
+    return row
 
 
 def run(job):
@@ -98,12 +112,12 @@ def run(job):
             margin,t=minimum(n,offset,point,duration)
             if slope>0 and -margin>lo*slope:
                 lo=-margin/slope
-                limiting=dict(id=point[0],edge=edge,t=float(t))
+                limiting=witness(point,n,edge,t)
             elif slope<0 and (hi is None or -margin>hi*slope):
                 hi=-margin/slope
-                blocking=dict(id=point[0],edge=edge,t=float(t))
+                blocking=witness(point,n,edge,t)
             elif slope==0 and margin<0 and fixed is None:
-                fixed=dict(id=point[0],edge=edge,t=float(t))
+                fixed=witness(point,n,edge,t)
     result=dict(ok=True,op="frame",distance=None,max_distance=None,eye=None,
                 limiting=limiting,blocking=fixed or blocking)
     if fixed or lo>hi:
@@ -114,12 +128,15 @@ def run(job):
                   eye=[float(x-lo*z) for x,z in zip(eye,fwd)])
     if explain:
         def projection(point,t):
-            name,p,v,a=point
+            name,p,v,a,half=point
             q=tuple(x+s*t+c*t*t/2 for x,s,c in zip(p,v,a)) if t else p
             depth=_dot(q,fwd)+lo
-            return dict(id=name,depth=float(depth),
-                        uv=[float(cx+focal*_dot(q,right)/depth),
-                            float(cy-focal*_dot(q,up)/depth)])
+            row=dict(id=name,depth=float(depth),
+                     uv=[float(cx+focal*_dot(q,right)/depth),
+                         float(cy-focal*_dot(q,up)/depth)])
+            if half is not None:
+                row["kind"]="center"
+            return row
         result["projections"]=[projection(p,F(0)) for p in rows]
         result["basis"]=dict(forward=list(map(float,fwd)),right=list(map(float,right)),
                              up=list(map(float,up)))

@@ -21,11 +21,13 @@ OPERATIONS = {
     "srt": "src shift [fps, hz, only, out]  re-time whole file or 1-based inclusive cue range",
     "wav": "src shift [fps, mode, out]  shift one interleaved PCM stem",
     "layers": "viewport layers  area and opacity after occlusion",
-    "sweep": "p v duration boxes [half, clock, explain]  continuous first contact, exit and frame/sample timing",
+    "over": "layers [mode, probe, out]  stack and position RGB8/RGBA8 PNGs in stored values or linear sRGB",
+    "sweep": "p v duration boxes [half, clock, explain]  continuous contact, sample timing and clock.shutter_degrees exposure",
     "frame": "viewport camera points [insets, duration, explain]  minimum camera retreat for a whole shot",
     "project": "viewport camera objects  project parallel cards, then measure occlusion",
     "place": "viewport [w,h], size [w,h], prefer [x,y], avoid [[x,y,w,h],...], optional insets [left,top,right,bottom] and gap, integer pixels",
     "lag": "reference observed search [window, expected, max_mae, min_margin]  measure delay",
+    "align": "reference observed rate max_lag [min_score, min_margin]  align two mono recordings with confidence and polarity",
     "motion": "reference observed region window search [expected, max_mae, min_margin]  decoded frames; needs --ffmpeg",
     "inventory": "files [out]  record local file identities without copying media",
     "audit": "manifest  detect missing and changed media",
@@ -252,6 +254,10 @@ def _dispatch(root,job,write=False,nested=False,decoder=None):
         return _timeline(root,job,write)
     if op in ("wav","srt"):
         return _media(root,job,write)
+    if op == "over":
+        import plates
+        _fields(job,"layers","mode probe out")
+        return plates.run(root,job,write)
     if op in ("layers","project"):
         import spatial
         return spatial.run(job)
@@ -273,6 +279,10 @@ def _dispatch(root,job,write=False,nested=False,decoder=None):
         import signals
         return signals.run({**job,**{k:_document(root,job[k]) for k in ("reference","observed")
                                       if k in job}})
+    if op == "align":
+        import alignment
+        _fields(job,"reference observed rate max_lag","min_score min_margin")
+        return alignment.run(job,root)
     if op == "inventory":
         _fields(job,"files","out")
         if "out" in job:
