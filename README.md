@@ -1,10 +1,29 @@
-# CueGraph Engine
+# CueGraph · Video & audio timing
 
-**Plan and verify a shot with small, local JSON requests.** CueGraph is a headless tool for AI agents and editors. Link picture and sound, check a camera move, find contact between frames, align two recordings or composite a PNG. Python 3.12 and its standard library are enough for the portable worker. No server or account is needed.
+**Delay the fall by 12 frames. Make the splash happen 4 frames sooner after the fall. Where does the sound go?**
 
-**给创作助手用的离线引擎**　改一个动作，先算哪些画面、声音需要跟着挪。再检查相机能否拍全、快门能否赶上碰撞、录音该往哪边对齐。接入实测数据后还能定位漏改的音轨。[中文上手](#中文上手)
+树影晚倒 12 帧，落水相对倒树提前 4 帧。水声跟着哪一处走？CueGraph 沿事件关系计算每条画面和声音该挪多少，保留锁定的镜头与字幕。可用实测值查出漏改的轨道。[中文上手](#中文上手)
 
-[Try the example](#try-the-example) · [Connect an agent](#connect-an-agent) · [Scene](example/scene.json) · [Edit](example/edit.json) · [Recorded offsets](example/observed.json) · [MIT](LICENSE)
+[Download ZIP](https://github.com/qiyao3335-rgb/cuegraph-engine/archive/refs/heads/main.zip) · [Run your own edit](#try-the-example) · [Agent guide](skill/cuegraph/SKILL.md) · [Blender](integrations/blender/README.md) · [Unreal](integrations/unreal/README.md) · [MIT](LICENSE)
+
+![The fall moves 12 frames later. Contact moves 8 frames later. Its sound moves 16,000 samples at 48 kHz.](docs/example-timing.svg)
+
+**Try it offline.** Unzip, open the repository folder and run this with Python 3.12. The example needs only the standard library and includes its own scene.
+
+~~~sh
+python -I -B src demo solve
+~~~
+
+At **24 fps**, the splash lands **8 frames later** on the original timeline. Both splash sounds move **16,000 samples** at 48 kHz. The result includes `world_steps.touch = 8`, **572 feasible choices out of 949** and four locked cues. The command returns a plan and leaves the media untouched.
+
+解压后在仓库根目录运行上面一行即可。要改数字，打开 [solve.json](example/solve.json)，调整两个 `prefer`，再运行 `python -I -B src run example/solve.json`。算完计划，还能[抽查导出的两版成片](skill/cuegraph/references/review.md)。
+
+### Choose a tool · 按任务选
+
+- **Timing** · Use CueGraph to plan a change, align recordings or check the export.
+- **Captions** · Use [CueLane](https://github.com/qiyao3335-rgb/cuelane-engine) to keep subtitles clear of moving subjects after the timing is set.
+
+[Report a result or problem](https://github.com/qiyao3335-rgb/cuegraph-engine/issues/new) · 欢迎告诉我们你用它做了什么、预期和实际结果。请用最小示例替换私有素材。
 
 ## CueGraph 0.3
 
