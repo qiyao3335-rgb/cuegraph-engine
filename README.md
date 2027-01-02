@@ -1,5 +1,7 @@
 # CueGraph · Video & audio timing
 
+项目署名 · Project credits　[**luojin × GPT**](CREDITS.json)
+
 **Delay the fall by 12 frames. Make the splash happen 4 frames sooner after the fall. Where does the sound go?**
 
 树影晚倒 12 帧，落水相对倒树提前 4 帧。水声跟着哪一处走？CueGraph 沿事件关系计算每条画面和声音该挪多少，保留锁定的镜头与字幕。可用实测值查出漏改的轨道。[中文上手](#中文上手)
